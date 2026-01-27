@@ -1,8 +1,9 @@
 package cn.paradisemc.antiCheatTest;
 
-import cn.paradisemc.antiCheatTest.commands.DamageCommand;
-import cn.paradisemc.antiCheatTest.listeners.BlockListener;
-import cn.paradisemc.antiCheatTest.listeners.DamageListener;
+import cn.paradisemc.antiCheatTest.commands.*;
+import cn.paradisemc.antiCheatTest.listeners.*;
+import cn.paradisemc.antiCheatTest.placeholderapi.AntiCheatExpansion;
+import me.clip.placeholderapi.PlaceholderAPI;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -23,14 +24,31 @@ public final class AntiCheatTest extends JavaPlugin {
         this.saveDefaultConfig();
         Bukkit.getPluginManager().registerEvents(new BlockListener(), this);
         Bukkit.getPluginManager().registerEvents(new DamageListener(), this);
+        Bukkit.getPluginManager().registerEvents(new InteractionListener(), this);
+        Bukkit.getPluginManager().registerEvents(new DeathListener(), this);
+
+        if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            new AntiCheatExpansion().register();
+        }
+
+        this.getCommand("damage").setExecutor(new DamageCommand());
+        this.getCommand("fly").setExecutor(new FlyCommand());
+        this.getCommand("clear").setExecutor(new ClearCommand());
+        this.getCommand("spawn").setExecutor(new SpawnCommand());
+        this.getCommand("gma").setExecutor(new GmaCommand());
+        this.getCommand("gmc").setExecutor(new GmcCommand());
+        this.getCommand("gms").setExecutor(new GmsCommand());
+        this.getCommand("gmsp").setExecutor(new GmspCommand());
+        this.getCommand("back").setExecutor(new BackCommand());
+
         ClearBlock.run();
         this.getCommand("damage").setExecutor(new DamageCommand());
-        Bukkit.getServer().getLogger().info("AntiCheatTest 启动了。");
+        Bukkit.getServer().getLogger().info("AntiCheatTest 启动了");
 
     }
 
     @Override
     public void onDisable() {
-        Bukkit.getServer().getLogger().info("AntiCheatTest 被害死了。");
+        Bukkit.getServer().getLogger().info("AntiCheatTest 被害死了");
     }
 }

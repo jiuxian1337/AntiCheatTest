@@ -15,7 +15,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 public class ClearBlock {
     public static void run() {
         new BukkitRunnable() {
-            int secondsLeft = 600;
+            int secondsLeft = 300;
 
             @Override
             public void run() {
@@ -37,14 +37,17 @@ public class ClearBlock {
                             }
                         }
                     }
-                    secondsLeft = 600;
+
+                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&a搭路区方块已清除"));
+
+                    secondsLeft = 300;
                     return;
                 }
 
-                if (secondsLeft % 60 == 0) {
-                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&b") + (secondsLeft / 60) + "分钟后将清除搭路区方块");
-                } else if (secondsLeft <= 10) {
-                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&b") + secondsLeft + "秒后将清除搭路区方块");
+                if (secondsLeft == 60) {
+                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&b搭路区域将在 1 分钟后被清除!"));
+                } else if (secondsLeft == 10) {
+                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&b搭路区域将在 10 秒后被清除!"));
                 }
 
                 secondsLeft--;

@@ -37,7 +37,6 @@ public class BlockListener implements Listener {
 
         if (!inRange) {
              event.setCancelled(true);
-             player.sendMessage("§c你不能破坏搭路测试区外的方块！");
         }
     }
 
@@ -62,7 +61,6 @@ public class BlockListener implements Listener {
 
         if (!inRange) {
             event.setCancelled(true);
-            player.sendMessage("§c你不能在搭路测试区外放置方块！");
         }
     }
 }
