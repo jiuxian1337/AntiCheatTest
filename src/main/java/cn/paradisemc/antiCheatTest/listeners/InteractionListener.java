@@ -20,6 +20,14 @@ public class InteractionListener implements Listener {
         ScaffoldArea area = new ScaffoldArea();
 
         if (!area.isInteractionAllowed(event.getClickedBlock().getLocation())) {
+            String blockType = event.getClickedBlock().getType().name();
+            if (blockType.contains("BUTTON") ||
+                blockType.equals("NOTE_BLOCK") ||
+                blockType.contains("TRAPDOOR") ||
+                blockType.contains("FENCE_GATE") ||
+                blockType.contains("DOOR")) {
+                return;
+            }
             event.setCancelled(true);
         }
     }

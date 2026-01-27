@@ -32,6 +32,11 @@ public class AntiCheatExpansion extends PlaceholderExpansion {
     }
 
     @Override
+    public boolean canRegister() {
+        return true;
+    }
+
+    @Override
     public String onRequest(OfflinePlayer offlinePlayer, @NotNull String params) {
         if (offlinePlayer == null || !offlinePlayer.isOnline()) {
             return "";

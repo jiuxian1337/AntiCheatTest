@@ -15,7 +15,7 @@ public class GmcCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player)) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&c只有玩家可以使用此命令"));
+            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b只有玩家可以使用此命令"));
             return true;
         }
 
@@ -27,7 +27,7 @@ public class GmcCommand implements CommandExecutor {
         }
 
         player.setGameMode(GameMode.CREATIVE);
-        player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&a游戏模式已切换为创造模式"));
+        player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b游戏模式已切换为创造模式"));
 
         return true;
     }

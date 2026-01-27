@@ -17,7 +17,7 @@ public class SpawnCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player)) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&c只有玩家可以使用此命令"));
+            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b只有玩家可以使用此命令"));
             return true;
         }
 
@@ -31,7 +31,7 @@ public class SpawnCommand implements CommandExecutor {
         World world = Bukkit.getWorld("world");
 
         if (world == null) {
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&c世界 'world' 不存在"));
+            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b世界 'world' 不存在"));
             return true;
         }
 

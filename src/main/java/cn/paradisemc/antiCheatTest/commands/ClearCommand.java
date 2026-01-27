@@ -32,7 +32,7 @@ public class ClearCommand implements CommandExecutor {
         World world = Bukkit.getWorld(plugin.getConfig().getString("scaffold.world"));
 
         if (world == null) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&c世界不存在"));
+            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b世界不存在"));
             return true;
         }
 
