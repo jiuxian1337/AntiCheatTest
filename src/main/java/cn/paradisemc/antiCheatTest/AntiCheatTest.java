@@ -1,0 +1,36 @@
+package cn.paradisemc.antiCheatTest;
+
+import cn.paradisemc.antiCheatTest.commands.DamageCommand;
+import cn.paradisemc.antiCheatTest.listeners.BlockListener;
+import cn.paradisemc.antiCheatTest.listeners.DamageListener;
+import lombok.Getter;
+import lombok.Setter;
+import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class AntiCheatTest extends JavaPlugin {
+    @Getter
+    private static AntiCheatTest instance;
+
+    @Override
+    public void onEnable() {
+        if (instance != null) {
+            Bukkit.getServer().getLogger().severe("不能重复加载");
+            return;
+        }
+        instance = this;
+        this.saveDefaultConfig();
+        Bukkit.getPluginManager().registerEvents(new BlockListener(), this);
+        Bukkit.getPluginManager().registerEvents(new DamageListener(), this);
+        ClearBlock.run();
+        this.getCommand("damage").setExecutor(new DamageCommand());
+        Bukkit.getServer().getLogger().info("AntiCheatTest 启动了。");
+
+    }
+
+    @Override
+    public void onDisable() {
+        Bukkit.getServer().getLogger().info("AntiCheatTest 被害死了。");
+    }
+}

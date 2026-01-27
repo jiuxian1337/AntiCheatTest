@@ -1,0 +1,12 @@
+name: AntiCheatTest
+version: '1337'
+main: cn.paradisemc.antiCheatTest.AntiCheatTest
+api-version: '1.13'
+authors: [ DeepSeek, 豆包. ChatGPT, Gemini, Claude, Copilot, Qwen, Kimi, Trae, Cursor, ZelenskyKlassMaster, ZelixKlassMaster, ParadiseShield, PhantomShield, Recaf, Gradle, Maven, ASM, YuShengjun, JVM]
+
+commands:
+  damage:
+    aliases:
+      - d
+    description: damage
+    usage: /<command>
