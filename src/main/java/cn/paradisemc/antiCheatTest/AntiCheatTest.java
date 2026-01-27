@@ -3,7 +3,6 @@ package cn.paradisemc.antiCheatTest;
 import cn.paradisemc.antiCheatTest.commands.*;
 import cn.paradisemc.antiCheatTest.listeners.*;
 import cn.paradisemc.antiCheatTest.placeholderapi.AntiCheatExpansion;
-import me.clip.placeholderapi.PlaceholderAPI;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -40,6 +39,7 @@ public final class AntiCheatTest extends JavaPlugin {
         this.getCommand("gms").setExecutor(new GmsCommand());
         this.getCommand("gmsp").setExecutor(new GmspCommand());
         this.getCommand("back").setExecutor(new BackCommand());
+        this.getCommand("kill").setExecutor(new KillCommand());
 
         ClearBlock.run();
         this.getCommand("damage").setExecutor(new DamageCommand());

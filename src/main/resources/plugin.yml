@@ -15,12 +15,18 @@ commands:
     description: damage
     usage: /<command>
   fly:
+    aliases:
+      - f
     description: fly
     usage: /<command>
   clear:
+    aliases:
+      - c
     description: clear
     usage: /<command>
   spawn:
+    aliases:
+      - s
     description: spawn
     usage: /<command>
   gma:
@@ -36,5 +42,44 @@ commands:
     description: gmsp
     usage: /<command>
   back:
+    aliases:
+      - b
     description: back
     usage: /<command>
+  kill:
+    aliases:
+      - k
+    description: kill
+    usage: /<command>
+
+permissions:
+  anticheattest.damage:
+    description: damage
+    default: true
+  anticheattest.fly:
+    description: fly
+    default: true
+  anticheattest.clear:
+    description: clear
+    default: op
+  anticheattest.spawn:
+    description: spawn
+    default: true
+  anticheattest.gma:
+    description: gma
+    default: op
+  anticheattest.gmc:
+    description: gmc
+    default: op
+  anticheattest.gms:
+    description: gms
+    default: op
+  anticheattest.gmsp:
+    description: gmsp
+    default: op
+  anticheattest.back:
+    description: back
+    default: true
+  anticheattest.kill:
+    description: kill
+    default: true

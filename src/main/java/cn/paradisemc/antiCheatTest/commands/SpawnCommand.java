@@ -22,6 +22,12 @@ public class SpawnCommand implements CommandExecutor {
         }
 
         Player player = (Player) sender;
+
+        if (!player.hasPermission("anticheattest.spawn")) {
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+            return true;
+        }
+
         World world = Bukkit.getWorld("world");
 
         if (world == null) {

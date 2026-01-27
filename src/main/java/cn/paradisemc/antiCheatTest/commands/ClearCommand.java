@@ -1,6 +1,7 @@
 package cn.paradisemc.antiCheatTest.commands;
 
 import cn.paradisemc.antiCheatTest.AntiCheatTest;
+import cn.paradisemc.antiCheatTest.utils.ScaffoldArea;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -22,23 +23,30 @@ public class ClearCommand implements CommandExecutor {
         if (sender instanceof Player) {
             Player player = (Player) sender;
             if (!player.hasPermission("anticheattest.clear")) {
-                player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&c你没有权限使用此命令"));
+                player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
                 return true;
             }
         }
 
         AntiCheatTest plugin = AntiCheatTest.getInstance();
         World world = Bukkit.getWorld(plugin.getConfig().getString("scaffold.world"));
-        int x1 = Math.min(plugin.getConfig().getInt("scaffold.x1"), plugin.getConfig().getInt("scaffold.x2"));
-        int y1 = Math.min(plugin.getConfig().getInt("scaffold.y1"), plugin.getConfig().getInt("scaffold.y2"));
-        int z1 = Math.min(plugin.getConfig().getInt("scaffold.z1"), plugin.getConfig().getInt("scaffold.z2"));
-        int x2 = Math.max(plugin.getConfig().getInt("scaffold.x1"), plugin.getConfig().getInt("scaffold.x2"));
-        int y2 = Math.max(plugin.getConfig().getInt("scaffold.y1"), plugin.getConfig().getInt("scaffold.y2"));
-        int z2 = Math.max(plugin.getConfig().getInt("scaffold.z1"), plugin.getConfig().getInt("scaffold.z2"));
 
-        for (int x = x1; x <= x2; x++) {
-            for (int y = y1; y <= y2; y++) {
-                for (int z = z1; z <= z2; z++) {
+        if (world == null) {
+            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&c世界不存在"));
+            return true;
+        }
+
+        ScaffoldArea area = new ScaffoldArea();
+        int minX = area.getMinX();
+        int maxX = area.getMaxX();
+        int minY = area.getMinY();
+        int maxY = area.getMaxY();
+        int minZ = area.getMinZ();
+        int maxZ = area.getMaxZ();
+
+        for (int x = minX; x <= maxX; x++) {
+            for (int y = minY; y <= maxY; y++) {
+                for (int z = minZ; z <= maxZ; z++) {
                     Block block = world.getBlockAt(x, y, z);
                     block.setType(Material.AIR);
                 }

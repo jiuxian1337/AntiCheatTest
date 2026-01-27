@@ -22,6 +22,11 @@ public class BackCommand implements CommandExecutor {
 
         Player player = (Player) sender;
 
+        if (!player.hasPermission("anticheattest.back")) {
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+            return true;
+        }
+
         if (!DeathListener.deathLocations.containsKey(player.getUniqueId())) {
             player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有死亡位置记录"));
             return true;

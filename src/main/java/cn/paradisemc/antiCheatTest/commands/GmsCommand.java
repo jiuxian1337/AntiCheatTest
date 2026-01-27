@@ -20,8 +20,14 @@ public class GmsCommand implements CommandExecutor {
         }
 
         Player player = (Player) sender;
+
+        if (!player.hasPermission("anticheattest.gms")) {
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+            return true;
+        }
+
         player.setGameMode(GameMode.SURVIVAL);
-        player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b游戏模式已切换为生存模式"));
+        player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&a游戏模式已切换为生存模式"));
 
         return true;
     }

@@ -20,6 +20,11 @@ public class FlyCommand implements CommandExecutor {
 
         Player player = (Player) sender;
 
+        if (!player.hasPermission("anticheattest.fly")) {
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+            return true;
+        }
+
         if (player.getAllowFlight()) {
             player.setAllowFlight(false);
             player.setFlying(false);
