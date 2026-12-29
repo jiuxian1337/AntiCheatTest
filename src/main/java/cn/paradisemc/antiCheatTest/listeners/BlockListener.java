@@ -30,10 +30,10 @@ public class BlockListener implements Listener {
         PluginConfig.ScaffoldSection area = scaffold();
 
         if (!area.isInRange(event.getBlock().getLocation())) {
-            if (event.getBlock().getType() == Material.BED_BLOCK) {
+            event.setCancelled(true);
+            if (BedListener.isBed(event.getBlock().getType())) {
                 BedListener.onProtectedBedBreak(player);
             }
-            event.setCancelled(true);
         }
     }
 

@@ -67,7 +67,7 @@ public class BedListener implements Listener {
                             }
                             World world = player.getWorld();
                             boolean isBed = world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)
-                                    && world.getBlockAt(pos.getX(), pos.getY(), pos.getZ()).getType() == Material.BED_BLOCK;
+                                    && isBed(world.getBlockAt(pos.getX(), pos.getY(), pos.getZ()).getType());
                             UUID uuid = player.getUniqueId();
                             long now = System.currentTimeMillis();
 
@@ -123,6 +123,11 @@ public class BedListener implements Listener {
         }
     }
 
+    public static boolean isBed(Material type) {
+        String name = type.name();
+        return name.equals("BED_BLOCK") || name.endsWith("_BED");
+    }
+
     public static void onProtectedBedBreak(Player player) {
         UUID uuid = player.getUniqueId();
         protectedSuccess.add(uuid);
@@ -133,7 +138,7 @@ public class BedListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onBlockBreak(BlockBreakEvent event) {
-        if (event.getBlock().getType() != Material.BED_BLOCK) {
+        if (!isBed(event.getBlock().getType())) {
             return;
         }
         Player player = event.getPlayer();
