@@ -61,7 +61,7 @@ commands:
     aliases:
       - cc
     description: toggle removing looted chest items on close
-    usage: /<command> [player] [on|off]
+    usage: /<command> [player] [true|false]
   actreload:
     aliases:
       - actr

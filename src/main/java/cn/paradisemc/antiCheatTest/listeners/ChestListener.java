@@ -1,5 +1,6 @@
 package cn.paradisemc.antiCheatTest.listeners;
 
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -22,10 +23,8 @@ import org.bukkit.inventory.PlayerInventory;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -39,7 +38,7 @@ public class ChestListener implements Listener {
             Map<ItemStack, Integer> playerBefore
     ) {}
 
-    public static final Set<UUID> clearOnClosePlayers = new HashSet<>();
+    public static final Map<UUID, Boolean> clearOnCloseMap = new HashMap<>();
     private final Map<UUID, ChestSession> sessions = new HashMap<>();
 
     @EventHandler
@@ -107,7 +106,8 @@ public class ChestListener implements Listener {
         List<Long> clicks = session.clicks();
         Player player = (Player) event.getPlayer();
 
-        if (clearOnClosePlayers.contains(uuid)) {
+        boolean defaultEnabled = AntiCheatTest.getInstance().getConfigManager().getConfig().getChestClear().isDefaultEnabled();
+        if (clearOnCloseMap.getOrDefault(uuid, defaultEnabled)) {
             removeLootedItems(player, session);
         }
 
@@ -140,7 +140,7 @@ public class ChestListener implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         UUID uuid = event.getPlayer().getUniqueId();
         sessions.remove(uuid);
-        clearOnClosePlayers.remove(uuid);
+        clearOnCloseMap.remove(uuid);
     }
 
     private static void removeLootedItems(Player player, ChestSession session) {

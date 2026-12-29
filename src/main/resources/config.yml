@@ -34,3 +34,7 @@ spawn:
 damage:
   # 玩家进服后是否默认禁用伤害
   default-disabled: true
+# 箱子物品自动清理设置
+chest-clear:
+  # 玩家进服后关闭箱子是否默认删除取出的物品 (true/false)
+  default-enabled: true

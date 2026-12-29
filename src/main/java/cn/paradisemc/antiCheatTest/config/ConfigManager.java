@@ -120,7 +120,7 @@ public class ConfigManager {
             }
 
             this.config = loaded;
-            if (migrated || !raw.hasChild("clear-block") || !raw.hasChild("spawn") || !raw.hasChild("damage")) {
+            if (migrated || !raw.hasChild("clear-block") || !raw.hasChild("spawn") || !raw.hasChild("damage") || !raw.hasChild("chest-clear")) {
                 this.lastNode = saveInternal(loaded);
                 if (migrated) {
                     logger.info("config.yml 已从 v" + oldVersion + " 迁移至 v" + PluginConfig.CURRENT_VERSION);

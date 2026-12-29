@@ -1,5 +1,6 @@
 package cn.paradisemc.antiCheatTest.commands;
 
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import cn.paradisemc.antiCheatTest.listeners.ChestListener;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -17,7 +18,7 @@ import java.util.UUID;
 
 public class ChestClearCommand implements TabExecutor {
 
-    private static final List<String> STATES = Arrays.asList("on", "off");
+    private static final List<String> STATES = Arrays.asList("true", "false", "on", "off");
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -31,13 +32,13 @@ public class ChestClearCommand implements TabExecutor {
 
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /chestclear <玩家> [on|off]"));
+                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /chestclear <玩家> [true|false]"));
                 return true;
             }
             target = player;
         } else if (args.length == 1 && parseState(args[0]) != null) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /chestclear <玩家> [on|off]"));
+                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /chestclear <玩家> [true|false]"));
                 return true;
             }
             target = player;
@@ -56,19 +57,17 @@ public class ChestClearCommand implements TabExecutor {
             if (args.length >= 2) {
                 desiredState = parseState(args[1]);
                 if (desiredState == null) {
-                    sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /chestclear [玩家] [on|off]"));
+                    sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /chestclear [玩家] [true|false]"));
                     return true;
                 }
             }
         }
 
         UUID uuid = target.getUniqueId();
-        boolean newState = desiredState != null ? desiredState : !ChestListener.clearOnClosePlayers.contains(uuid);
-        if (newState) {
-            ChestListener.clearOnClosePlayers.add(uuid);
-        } else {
-            ChestListener.clearOnClosePlayers.remove(uuid);
-        }
+        boolean defaultEnabled = AntiCheatTest.getInstance().getConfigManager().getConfig().getChestClear().isDefaultEnabled();
+        boolean currentState = ChestListener.clearOnCloseMap.getOrDefault(uuid, defaultEnabled);
+        boolean newState = desiredState != null ? desiredState : !currentState;
+        ChestListener.clearOnCloseMap.put(uuid, newState);
 
         String statusText = newState ? "&a已开启" : "&c已关闭";
         if (target.equals(sender)) {
@@ -104,10 +103,10 @@ public class ChestClearCommand implements TabExecutor {
     }
 
     private static Boolean parseState(String arg) {
-        if (arg.equalsIgnoreCase("on") || arg.equalsIgnoreCase("true")) {
+        if (arg.equalsIgnoreCase("true") || arg.equalsIgnoreCase("on")) {
             return Boolean.TRUE;
         }
-        if (arg.equalsIgnoreCase("off") || arg.equalsIgnoreCase("false")) {
+        if (arg.equalsIgnoreCase("false") || arg.equalsIgnoreCase("off")) {
             return Boolean.FALSE;
         }
         return null;

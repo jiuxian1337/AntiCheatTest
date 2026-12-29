@@ -48,6 +48,10 @@ public class PluginConfig {
     @CommentKey("damage")
     private DamageSection damage = new DamageSection();
 
+    @Setting("chest-clear")
+    @CommentKey("chest-clear")
+    private ChestClearSection chestClear = new ChestClearSection();
+
     public void validate(List<String> errors) {
         if (clearBlock.interval == null || clearBlock.interval.getSeconds() < 15) {
             errors.add("clear-block.interval 必须不少于 15s (当前: " + clearBlock.interval + ")");
@@ -156,5 +160,14 @@ public class PluginConfig {
         @Setting("default-disabled")
         @CommentKey("damage.default-disabled")
         private boolean defaultDisabled = true;
+    }
+
+    @Getter
+    @NoArgsConstructor
+    @ConfigSerializable
+    public static class ChestClearSection {
+        @Setting("default-enabled")
+        @CommentKey("chest-clear.default-enabled")
+        private boolean defaultEnabled = true;
     }
 }
