@@ -50,3 +50,9 @@ chest-clear:
 hunger:
   # 玩家进服后是否默认允许掉饱食度 (true/false)
   allow-loss: false
+# 世界时间与天气规则
+world:
+  # 是否强制保持白天
+  always-day: true
+  # 是否强制保持晴天
+  always-clear-weather: true

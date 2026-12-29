@@ -44,6 +44,7 @@ public final class AntiCheatTest extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new BedListener(), this);
         Bukkit.getPluginManager().registerEvents(new SpawnListener(), this);
         Bukkit.getPluginManager().registerEvents(new HungerListener(), this);
+        Bukkit.getPluginManager().registerEvents(new WorldListener(), this);
         BedListener.registerPacketListener(this);
 
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -73,6 +74,7 @@ public final class AntiCheatTest extends JavaPlugin {
         this.getCommand("enchant").setExecutor(enchantCommand);
 
         ClearBlock.run();
+        WorldListener.startTask(this);
         Bukkit.getServer().getLogger().info("AntiCheatTest 启动了");
 
     }

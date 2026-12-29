@@ -54,6 +54,9 @@ public class PluginConfig {
     @Setting("hunger")
     private HungerSection hunger = new HungerSection();
 
+    @Setting("world")
+    private WorldSection world = new WorldSection();
+
     @Getter
     @NoArgsConstructor
     @ConfigSerializable
@@ -200,5 +203,18 @@ public class PluginConfig {
         @Setter
         @Setting("allow-loss")
         private boolean allowLoss = false;
+    }
+
+    @Getter
+    @NoArgsConstructor
+    @ConfigSerializable
+    public static class WorldSection {
+        @Setter
+        @Setting("always-day")
+        private boolean alwaysDay = true;
+
+        @Setter
+        @Setting("always-clear-weather")
+        private boolean alwaysClearWeather = true;
     }
 }

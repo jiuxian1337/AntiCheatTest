@@ -35,11 +35,13 @@ public class MenuCommand implements CommandExecutor, Listener {
     private static final int SLOT_CHEST_CLEAR = 5;
     private static final int SLOT_HUNGER = 7;
 
-    private static final int SLOT_AUTO_RELOAD = 18;
+    private static final int SLOT_AUTO_RELOAD = 19;
     private static final int SLOT_CLEAR_BLOCK = 20;
-    private static final int SLOT_DEFAULT_DAMAGE = 22;
-    private static final int SLOT_DEFAULT_CHEST_CLEAR = 24;
-    private static final int SLOT_DEFAULT_HUNGER = 26;
+    private static final int SLOT_DEFAULT_DAMAGE = 21;
+    private static final int SLOT_DEFAULT_CHEST_CLEAR = 22;
+    private static final int SLOT_DEFAULT_HUNGER = 23;
+    private static final int SLOT_ALWAYS_DAY = 24;
+    private static final int SLOT_ALWAYS_CLEAR_WEATHER = 25;
 
     private record MenuHolder(boolean admin) implements InventoryHolder {
         @Override
@@ -90,6 +92,8 @@ public class MenuCommand implements CommandExecutor, Listener {
             case SLOT_DEFAULT_DAMAGE -> holder.admin() && toggleServerOption("default-disabled", !cfg.getDamage().isDefaultDisabled(), () -> cfg.getDamage().setDefaultDisabled(!cfg.getDamage().isDefaultDisabled()));
             case SLOT_DEFAULT_CHEST_CLEAR -> holder.admin() && toggleServerOption("default-enabled", !cfg.getChestClear().isDefaultEnabled(), () -> cfg.getChestClear().setDefaultEnabled(!cfg.getChestClear().isDefaultEnabled()));
             case SLOT_DEFAULT_HUNGER -> holder.admin() && toggleServerOption("allow-loss", !cfg.getHunger().isAllowLoss(), () -> cfg.getHunger().setAllowLoss(!cfg.getHunger().isAllowLoss()));
+            case SLOT_ALWAYS_DAY -> holder.admin() && toggleServerOption("always-day", !cfg.getWorld().isAlwaysDay(), () -> cfg.getWorld().setAlwaysDay(!cfg.getWorld().isAlwaysDay()));
+            case SLOT_ALWAYS_CLEAR_WEATHER -> holder.admin() && toggleServerOption("always-clear-weather", !cfg.getWorld().isAlwaysClearWeather(), () -> cfg.getWorld().setAlwaysClearWeather(!cfg.getWorld().isAlwaysClearWeather()));
             default -> false;
         };
 
@@ -127,6 +131,8 @@ public class MenuCommand implements CommandExecutor, Listener {
         inv.setItem(SLOT_DEFAULT_DAMAGE, toggleItem("默认禁用伤害", cfg.getDamage().isDefaultDisabled(), "config: damage.default-disabled"));
         inv.setItem(SLOT_DEFAULT_CHEST_CLEAR, toggleItem("默认关箱清物", cfg.getChestClear().isDefaultEnabled(), "config: chest-clear.default-enabled"));
         inv.setItem(SLOT_DEFAULT_HUNGER, toggleItem("默认允许掉饱食度", cfg.getHunger().isAllowLoss(), "config: hunger.allow-loss"));
+        inv.setItem(SLOT_ALWAYS_DAY, toggleItem("强制白天", cfg.getWorld().isAlwaysDay(), "config: world.always-day"));
+        inv.setItem(SLOT_ALWAYS_CLEAR_WEATHER, toggleItem("强制晴天", cfg.getWorld().isAlwaysClearWeather(), "config: world.always-clear-weather"));
     }
 
     private static ItemStack toggleItem(String name, boolean enabled, String desc) {
