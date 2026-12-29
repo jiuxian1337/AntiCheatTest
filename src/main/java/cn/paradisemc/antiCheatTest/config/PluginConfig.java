@@ -154,14 +154,14 @@ public class PluginConfig {
         private String world = "world";
 
         @Setting("x")
-        private double x = 211.0;
+        private double x = 211.5;
 
         @Setting("y")
         @Range(min = -64, max = 320)
         private double y = 61.0;
 
         @Setting("z")
-        private double z = 162.0;
+        private double z = 162.5;
 
         @Setting("yaw")
         private float yaw = 0.0f;
