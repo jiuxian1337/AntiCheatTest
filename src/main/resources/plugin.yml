@@ -75,6 +75,12 @@ commands:
   hunger:
     description: toggle hunger loss
     usage: /<command>
+  enchant:
+    aliases:
+      - ench
+      - e
+    description: open enchant menu
+    usage: /<command>
 
 permissions:
   anticheattest.damage:
@@ -142,4 +148,7 @@ permissions:
     default: op
   anticheattest.hunger:
     description: toggle hunger loss
+    default: true
+  anticheattest.enchant:
+    description: open enchant menu
     default: true
