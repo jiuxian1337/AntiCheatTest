@@ -2,8 +2,10 @@ package cn.paradisemc.antiCheatTest.listeners;
 
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Vehicle;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
 import java.util.HashMap;
@@ -22,5 +24,14 @@ public class DeathListener implements Listener {
     public void onPlayerDeath(PlayerDeathEvent event) {
         Player player = event.getEntity();
         deathLocations.put(player.getUniqueId(), player.getLocation());
+    }
+
+    @EventHandler
+    public void onEntityDeath(EntityDeathEvent event) {
+        if (event.getEntity() instanceof Player || event.getEntity() instanceof Vehicle) {
+            return;
+        }
+        event.getDrops().clear();
+        event.setDroppedExp(0);
     }
 }
