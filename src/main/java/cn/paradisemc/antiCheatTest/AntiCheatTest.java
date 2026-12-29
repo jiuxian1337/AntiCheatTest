@@ -43,6 +43,7 @@ public final class AntiCheatTest extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new ChestListener(), this);
         Bukkit.getPluginManager().registerEvents(new BedListener(), this);
         Bukkit.getPluginManager().registerEvents(new SpawnListener(), this);
+        Bukkit.getPluginManager().registerEvents(new HungerListener(), this);
         BedListener.registerPacketListener(this);
 
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -66,6 +67,7 @@ public final class AntiCheatTest extends JavaPlugin {
         this.getCommand("chestclear").setExecutor(new ChestClearCommand());
         this.getCommand("actreload").setExecutor(new CommandReload());
         this.getCommand("menu").setExecutor(menuCommand);
+        this.getCommand("hunger").setExecutor(new HungerCommand());
 
         ClearBlock.run();
         Bukkit.getServer().getLogger().info("AntiCheatTest 启动了");

@@ -72,6 +72,9 @@ commands:
       - m
     description: open settings menu
     usage: /<command>
+  hunger:
+    description: toggle hunger loss
+    usage: /<command>
 
 permissions:
   anticheattest.damage:
@@ -137,3 +140,6 @@ permissions:
   anticheattest.menu.admin:
     description: view and toggle server settings in menu
     default: op
+  anticheattest.hunger:
+    description: toggle hunger loss
+    default: true

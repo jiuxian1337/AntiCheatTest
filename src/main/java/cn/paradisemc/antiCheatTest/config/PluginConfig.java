@@ -48,6 +48,9 @@ public class PluginConfig {
     @Setting("chest-clear")
     private ChestClearSection chestClear = new ChestClearSection();
 
+    @Setting("hunger")
+    private HungerSection hunger = new HungerSection();
+
     @Getter
     @NoArgsConstructor
     @ConfigSerializable
@@ -155,5 +158,14 @@ public class PluginConfig {
         @Setter
         @Setting("default-enabled")
         private boolean defaultEnabled = true;
+    }
+
+    @Getter
+    @NoArgsConstructor
+    @ConfigSerializable
+    public static class HungerSection {
+        @Setter
+        @Setting("allow-loss")
+        private boolean allowLoss = false;
     }
 }

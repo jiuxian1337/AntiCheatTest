@@ -38,3 +38,7 @@ damage:
 chest-clear:
   # 玩家进服后关闭箱子是否默认删除取出的物品 (true/false)
   default-enabled: true
+# 饱食度消耗默认规则
+hunger:
+  # 玩家进服后是否默认允许掉饱食度 (true/false)
+  allow-loss: false
