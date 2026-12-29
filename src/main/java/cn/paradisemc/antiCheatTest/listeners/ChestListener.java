@@ -212,28 +212,33 @@ public class ChestListener implements Listener {
         }
     }
 
+    private static final Enchantment SHARPNESS = resolveEnchant("SHARPNESS", "DAMAGE_ALL");
+    private static final Enchantment PROTECTION = resolveEnchant("PROTECTION", "PROTECTION_ENVIRONMENTAL");
+    private static final Material PLANKS = resolveMaterial("OAK_PLANKS", "WOOD");
+    private static final Material SNOWBALL = resolveMaterial("SNOWBALL", "SNOW_BALL");
+
     private static ItemStack randomLoot(ThreadLocalRandom rng) {
         return switch (rng.nextInt(26)) {
             case 0 -> new ItemStack(Material.STONE_SWORD);
-            case 1 -> maybeEnchant(new ItemStack(Material.IRON_SWORD), Enchantment.DAMAGE_ALL, rng);
-            case 2 -> maybeEnchant(new ItemStack(Material.DIAMOND_SWORD), Enchantment.DAMAGE_ALL, rng);
+            case 1 -> maybeEnchant(new ItemStack(Material.IRON_SWORD), SHARPNESS, rng);
+            case 2 -> maybeEnchant(new ItemStack(Material.DIAMOND_SWORD), SHARPNESS, rng);
             case 3 -> new ItemStack(Material.BOW);
             case 4 -> new ItemStack(Material.ARROW, rng.nextInt(8, 17));
             case 5 -> new ItemStack(Material.FISHING_ROD);
             case 6 -> new ItemStack(Material.IRON_PICKAXE);
             case 7 -> new ItemStack(Material.IRON_AXE);
-            case 8 -> maybeEnchant(new ItemStack(Material.IRON_HELMET), Enchantment.PROTECTION_ENVIRONMENTAL, rng);
-            case 9 -> maybeEnchant(new ItemStack(Material.IRON_CHESTPLATE), Enchantment.PROTECTION_ENVIRONMENTAL, rng);
-            case 10 -> maybeEnchant(new ItemStack(Material.IRON_LEGGINGS), Enchantment.PROTECTION_ENVIRONMENTAL, rng);
-            case 11 -> maybeEnchant(new ItemStack(Material.IRON_BOOTS), Enchantment.PROTECTION_ENVIRONMENTAL, rng);
-            case 12 -> maybeEnchant(new ItemStack(Material.DIAMOND_HELMET), Enchantment.PROTECTION_ENVIRONMENTAL, rng);
-            case 13 -> maybeEnchant(new ItemStack(Material.DIAMOND_CHESTPLATE), Enchantment.PROTECTION_ENVIRONMENTAL, rng);
-            case 14 -> maybeEnchant(new ItemStack(Material.DIAMOND_LEGGINGS), Enchantment.PROTECTION_ENVIRONMENTAL, rng);
-            case 15 -> maybeEnchant(new ItemStack(Material.DIAMOND_BOOTS), Enchantment.PROTECTION_ENVIRONMENTAL, rng);
+            case 8 -> maybeEnchant(new ItemStack(Material.IRON_HELMET), PROTECTION, rng);
+            case 9 -> maybeEnchant(new ItemStack(Material.IRON_CHESTPLATE), PROTECTION, rng);
+            case 10 -> maybeEnchant(new ItemStack(Material.IRON_LEGGINGS), PROTECTION, rng);
+            case 11 -> maybeEnchant(new ItemStack(Material.IRON_BOOTS), PROTECTION, rng);
+            case 12 -> maybeEnchant(new ItemStack(Material.DIAMOND_HELMET), PROTECTION, rng);
+            case 13 -> maybeEnchant(new ItemStack(Material.DIAMOND_CHESTPLATE), PROTECTION, rng);
+            case 14 -> maybeEnchant(new ItemStack(Material.DIAMOND_LEGGINGS), PROTECTION, rng);
+            case 15 -> maybeEnchant(new ItemStack(Material.DIAMOND_BOOTS), PROTECTION, rng);
             case 16 -> new ItemStack(Material.STONE, rng.nextInt(16, 65));
-            case 17 -> new ItemStack(Material.WOOD, rng.nextInt(16, 65));
+            case 17 -> new ItemStack(PLANKS, rng.nextInt(16, 65));
             case 18 -> new ItemStack(Material.COBBLESTONE, rng.nextInt(16, 65));
-            case 19 -> new ItemStack(Material.SNOW_BALL, rng.nextInt(8, 17));
+            case 19 -> new ItemStack(SNOWBALL, rng.nextInt(8, 17));
             case 20 -> new ItemStack(Material.EGG, rng.nextInt(8, 17));
             case 21 -> new ItemStack(Material.ENDER_PEARL, rng.nextInt(1, 3));
             case 22 -> new ItemStack(Material.GOLDEN_APPLE, rng.nextInt(1, 4));
@@ -247,9 +252,20 @@ public class ChestListener implements Listener {
     }
 
     private static ItemStack maybeEnchant(ItemStack item, Enchantment enchantment, ThreadLocalRandom rng) {
-        if (rng.nextInt(3) == 0) {
+        if (enchantment != null && rng.nextInt(3) == 0) {
             item.addEnchantment(enchantment, 1);
         }
         return item;
+    }
+
+    private static Material resolveMaterial(String modern, String legacy) {
+        Material m = Material.matchMaterial(modern);
+        return m != null ? m : Material.matchMaterial(legacy);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Enchantment resolveEnchant(String modern, String legacy) {
+        Enchantment e = Enchantment.getByName(modern);
+        return e != null ? e : Enchantment.getByName(legacy);
     }
 }
