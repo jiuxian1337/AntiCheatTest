@@ -42,6 +42,9 @@ public class PluginConfig {
     @Setting("spawn")
     private SpawnSection spawn = new SpawnSection();
 
+    @Setting("respawn")
+    private RespawnSection respawn = new RespawnSection();
+
     @Setting("damage")
     private DamageSection damage = new DamageSection();
 
@@ -129,6 +132,36 @@ public class PluginConfig {
 
         @Setting("z")
         private double z = 162.5;
+
+        @Setting("yaw")
+        private float yaw = 0.0f;
+
+        @Setting("pitch")
+        private float pitch = 0.0f;
+
+        public Location toLocation() {
+            World target = Bukkit.getWorld(world);
+            return target == null ? null : new Location(target, x, y, z, yaw, pitch);
+        }
+    }
+
+    @Getter
+    @NoArgsConstructor
+    @ConfigSerializable
+    public static class RespawnSection {
+        @Setting("world")
+        @NotBlank
+        private String world = "world";
+
+        @Setting("x")
+        private double x = 211.0;
+
+        @Setting("y")
+        @Range(min = -64, max = 320)
+        private double y = 61.0;
+
+        @Setting("z")
+        private double z = 162.0;
 
         @Setting("yaw")
         private float yaw = 0.0f;
