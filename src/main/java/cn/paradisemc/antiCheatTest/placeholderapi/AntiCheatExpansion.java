@@ -7,8 +7,10 @@ import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientAnimation;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -35,11 +37,18 @@ public class AntiCheatExpansion extends PlaceholderExpansion implements Listener
 
     private record BpsSample(double bps, long time) {}
 
+    private static final class TimerState {
+        long balance;
+        long lastUpdateMs = System.currentTimeMillis();
+        boolean hasTickEnd;
+    }
+
     private static final Map<UUID, ConcurrentLinkedDeque<Long>> ppsIn = new ConcurrentHashMap<>();
     private static final Map<UUID, ConcurrentLinkedDeque<Long>> ppsOut = new ConcurrentHashMap<>();
     private static final Map<UUID, ConcurrentLinkedDeque<Long>> cpsLeft = new ConcurrentHashMap<>();
     private static final Map<UUID, ConcurrentLinkedDeque<Long>> cpsRight = new ConcurrentHashMap<>();
     private static final Map<UUID, BpsSample> bpsMap = new ConcurrentHashMap<>();
+    private static final Map<UUID, TimerState> timerMap = new ConcurrentHashMap<>();
     private static PacketListenerCommon packetListener;
 
     public void register(Plugin plugin) {
@@ -55,12 +64,20 @@ public class AntiCheatExpansion extends PlaceholderExpansion implements Listener
                         }
                         recordTimestamp(ppsIn, uuid);
 
-                        if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
+                        PacketTypeCommon packetType = event.getPacketType();
+                        if (packetType == PacketType.Play.Client.CLIENT_TICK_END) {
+                            updateTimerBalance(uuid, true);
+                        } else if (WrapperPlayClientPlayerFlying.isFlying(packetType)
+                                || packetType == PacketType.Play.Client.STEER_VEHICLE) {
+                            updateTimerBalance(uuid, false);
+                        }
+
+                        if (packetType == PacketType.Play.Client.ANIMATION) {
                             if (new WrapperPlayClientAnimation(event).getHand() == InteractionHand.MAIN_HAND) {
                                 recordTimestamp(cpsLeft, uuid);
                             }
-                        } else if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT
-                                || event.getPacketType() == PacketType.Play.Client.USE_ITEM) {
+                        } else if (packetType == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT
+                                || packetType == PacketType.Play.Client.USE_ITEM) {
                             recordTimestamp(cpsRight, uuid);
                         }
                     }
@@ -102,6 +119,7 @@ public class AntiCheatExpansion extends PlaceholderExpansion implements Listener
         cpsLeft.remove(uuid);
         cpsRight.remove(uuid);
         bpsMap.remove(uuid);
+        timerMap.remove(uuid);
     }
 
     @Override
@@ -154,7 +172,8 @@ public class AntiCheatExpansion extends PlaceholderExpansion implements Listener
             case "cps_right" -> String.valueOf(countRecent(cpsRight, uuid));
             case "pps_in" -> String.valueOf(countRecent(ppsIn, uuid));
             case "pps_out" -> String.valueOf(countRecent(ppsOut, uuid));
-            case "tb", "ping" -> String.valueOf(PacketEvents.getAPI().getPlayerManager().getPing(player));
+            case "ping" -> String.valueOf(PacketEvents.getAPI().getPlayerManager().getPing(player));
+            case "tb" -> String.valueOf(getTimerBalance(uuid));
             case "bps" -> {
                 BpsSample sample = bpsMap.get(uuid);
                 double bps = (sample != null && System.currentTimeMillis() - sample.time() <= 150L) ? sample.bps() : 0.0;
@@ -182,5 +201,34 @@ public class AntiCheatExpansion extends PlaceholderExpansion implements Listener
             deque.pollFirst();
         }
         return deque.size();
+    }
+
+    private static void updateTimerBalance(UUID uuid, boolean tickEnd) {
+        TimerState state = timerMap.computeIfAbsent(uuid, k -> new TimerState());
+        synchronized (state) {
+            long now = System.currentTimeMillis();
+            state.balance -= (now - state.lastUpdateMs);
+            state.lastUpdateMs = now;
+            if (tickEnd) {
+                if (!state.hasTickEnd) {
+                    state.hasTickEnd = true;
+                    state.balance = 0L;
+                } else {
+                    state.balance += 50L;
+                }
+            } else if (!state.hasTickEnd) {
+                state.balance += 50L;
+            }
+        }
+    }
+
+    private static long getTimerBalance(UUID uuid) {
+        TimerState state = timerMap.get(uuid);
+        if (state == null) {
+            return 0L;
+        }
+        synchronized (state) {
+            return state.balance - (System.currentTimeMillis() - state.lastUpdateMs);
+        }
     }
 }
