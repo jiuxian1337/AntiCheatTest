@@ -134,6 +134,17 @@ public class ChestListener implements Listener {
                     String.format("&b[延迟统计] &f开启: &e%dms &7| &f关闭: &e%dms &7| &f总平均: &e%.1fms",
                             openDelay, closeDelay, avgAll)));
         }
+
+        StringBuilder details = new StringBuilder("&b[每次点击] ");
+        long prev = session.openTime();
+        for (int i = 0; i < clicks.size(); i++) {
+            if (i > 0) {
+                details.append(" &7| ");
+            }
+            details.append("&f#").append(i + 1).append(": &e").append(clicks.get(i) - prev).append("ms");
+            prev = clicks.get(i);
+        }
+        player.sendMessage(ChatColor.translateAlternateColorCodes('&', details.toString()));
     }
 
     @EventHandler
