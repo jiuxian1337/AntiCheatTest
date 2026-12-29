@@ -1,9 +1,8 @@
 package cn.paradisemc.antiCheatTest.commands;
 
-import org.bukkit.Bukkit;
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -28,14 +27,12 @@ public class SpawnCommand implements CommandExecutor {
             return true;
         }
 
-        World world = Bukkit.getWorld("world");
-
-        if (world == null) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b世界 'world' 不存在"));
+        Location spawnLocation = AntiCheatTest.getInstance().getConfigManager().getConfig().getSpawn().toLocation();
+        if (spawnLocation == null) {
+            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b配置中的 spawn 世界不存在"));
             return true;
         }
 
-        Location spawnLocation = new Location(world, 211.5, 61, 162.5);
         player.teleport(spawnLocation);
         player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b传送完成!"));
 

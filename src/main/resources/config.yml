@@ -1,9 +1,36 @@
-#搭路区
+# AntiCheatTest 配置文件 (支持自动热重载与多语言注释)
+
+# 配置结构版本号，请勿手动修改
+config-version: 1
+# 注释语言: zh_CN / en_US
+language: zh_CN
+# 是否监听 config.yml 改动并自动热重载
+auto-reload: true
+# 搭路区坐标范围 (兼容旧配置结构)
 scaffold:
-  world: "world"
+  # 搭路区所在世界名
+  world: world
   x1: 236
   y1: 62
   z1: 166
   x2: 291
   y2: 255
   z2: 206
+# 搭路区自动清理设置
+clear-block:
+  # 是否开启定时清理搭路区方块
+  enabled: true
+  # 清理间隔，支持 s(秒) / m(分) / h(小时) / t(tick)
+  interval: 5m
+# /spawn 命令默认传送点
+spawn:
+  world: world
+  x: 211.5
+  y: 61.0
+  z: 162.5
+  yaw: 0.0
+  pitch: 0.0
+# 玩家伤害默认规则
+damage:
+  # 玩家进服后是否默认禁用伤害
+  default-disabled: true

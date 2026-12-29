@@ -1,5 +1,6 @@
 package cn.paradisemc.antiCheatTest.listeners;
 
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -19,7 +20,8 @@ public class DamageListener implements Listener {
 
     @EventHandler
     public void onDamage(EntityDamageEvent event) {
-        if (event.getEntity() instanceof Player player && damageMap.getOrDefault(player, true)) {
+        boolean defaultDisabled = AntiCheatTest.getInstance().getConfigManager().getConfig().getDamage().isDefaultDisabled();
+        if (event.getEntity() instanceof Player player && damageMap.getOrDefault(player, defaultDisabled)) {
             event.setDamage(0);
         }
     }

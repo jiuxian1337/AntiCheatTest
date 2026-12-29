@@ -1,5 +1,6 @@
 package cn.paradisemc.antiCheatTest.commands;
 
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import cn.paradisemc.antiCheatTest.listeners.DamageListener;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -26,7 +27,8 @@ public class DamageCommand implements CommandExecutor {
             return true;
         }
 
-        boolean currentStatus = DamageListener.damageMap.getOrDefault(player, true);
+        boolean defaultDisabled = AntiCheatTest.getInstance().getConfigManager().getConfig().getDamage().isDefaultDisabled();
+        boolean currentStatus = DamageListener.damageMap.getOrDefault(player, defaultDisabled);
         boolean newStatus = !currentStatus;
         DamageListener.damageMap.put(player, newStatus);
 

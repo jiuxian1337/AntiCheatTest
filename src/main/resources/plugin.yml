@@ -57,6 +57,16 @@ commands:
   effect:
     description: effect
     usage: /<command> [player] <effect|clear> [seconds] [amplifier] [hideParticles]
+  chestclear:
+    aliases:
+      - cc
+    description: toggle removing looted chest items on close
+    usage: /<command> [player] [on|off]
+  actreload:
+    aliases:
+      - actr
+    description: reload config
+    usage: /<command>
 
 permissions:
   anticheattest.damage:
@@ -106,4 +116,13 @@ permissions:
     default: true
   anticheattest.effect.others:
     description: effect others
+    default: op
+  anticheattest.chestclear:
+    description: toggle chest item cleanup
+    default: true
+  anticheattest.chestclear.others:
+    description: toggle chest item cleanup for others
+    default: op
+  anticheattest.reload:
+    description: reload config
     default: op

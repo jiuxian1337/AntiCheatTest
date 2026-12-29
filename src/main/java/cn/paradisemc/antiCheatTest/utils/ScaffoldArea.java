@@ -1,8 +1,8 @@
 package cn.paradisemc.antiCheatTest.utils;
 
 import cn.paradisemc.antiCheatTest.AntiCheatTest;
+import cn.paradisemc.antiCheatTest.config.PluginConfig;
 import org.bukkit.Location;
-import org.bukkit.configuration.file.FileConfiguration;
 
 /**
  * @Author：jiuxian_baka
@@ -10,44 +10,24 @@ import org.bukkit.configuration.file.FileConfiguration;
  */
 public class ScaffoldArea {
 
-    private final int minX, maxX;
-    private final int minY, maxY;
-    private final int minZ, maxZ;
-    private final String worldName;
+    private final PluginConfig.ScaffoldSection section;
 
     public ScaffoldArea() {
-        FileConfiguration config = AntiCheatTest.getInstance().getConfig();
-        this.worldName = config.getString("scaffold.world");
-        this.minX = Math.min(config.getInt("scaffold.x1"), config.getInt("scaffold.x2"));
-        this.maxX = Math.max(config.getInt("scaffold.x1"), config.getInt("scaffold.x2"));
-        this.minY = Math.min(config.getInt("scaffold.y1"), config.getInt("scaffold.y2"));
-        this.maxY = Math.max(config.getInt("scaffold.y1"), config.getInt("scaffold.y2"));
-        this.minZ = Math.min(config.getInt("scaffold.z1"), config.getInt("scaffold.z2"));
-        this.maxZ = Math.max(config.getInt("scaffold.z1"), config.getInt("scaffold.z2"));
+        this.section = AntiCheatTest.getInstance().getConfigManager().getConfig().getScaffold();
     }
 
     public boolean isInRange(Location location) {
-        if (!location.getWorld().getName().equals(worldName)) {
-            return false;
-        }
-
-        int x = location.getBlockX();
-        int y = location.getBlockY();
-        int z = location.getBlockZ();
-
-        return x >= minX && x <= maxX
-                && y >= minY && y <= maxY
-                && z >= minZ && z <= maxZ;
+        return section.isInRange(location);
     }
 
     public String getWorldName() {
-        return worldName;
+        return section.getWorld();
     }
 
-    public int getMinX() { return minX; }
-    public int getMaxX() { return maxX; }
-    public int getMinY() { return minY; }
-    public int getMaxY() { return maxY; }
-    public int getMinZ() { return minZ; }
-    public int getMaxZ() { return maxZ; }
+    public int getMinX() { return section.minX(); }
+    public int getMaxX() { return section.maxX(); }
+    public int getMinY() { return section.minY(); }
+    public int getMaxY() { return section.maxY(); }
+    public int getMinZ() { return section.minZ(); }
+    public int getMaxZ() { return section.maxZ(); }
 }
