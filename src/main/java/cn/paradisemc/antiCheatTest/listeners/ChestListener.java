@@ -18,18 +18,28 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class ChestListener implements Listener {
 
-    private record ChestSession(Inventory inventory, long openTime, List<Long> clicks) {}
+    private record ChestSession(
+            Inventory inventory,
+            long openTime,
+            List<Long> clicks,
+            Map<ItemStack, Integer> chestLoot,
+            Map<ItemStack, Integer> playerBefore
+    ) {}
 
+    public static final Set<UUID> clearOnClosePlayers = new HashSet<>();
     private final Map<UUID, ChestSession> sessions = new HashMap<>();
 
     @EventHandler
@@ -53,8 +63,11 @@ public class ChestListener implements Listener {
                 : Bukkit.createInventory(null, InventoryType.CHEST);
         fillSkyWarsLoot(inv);
 
+        Map<ItemStack, Integer> chestLoot = countItems(inv.getContents());
+        Map<ItemStack, Integer> playerBefore = countItems(player.getInventory().getContents());
+
         player.openInventory(inv);
-        sessions.put(player.getUniqueId(), new ChestSession(inv, System.currentTimeMillis(), new ArrayList<>()));
+        sessions.put(player.getUniqueId(), new ChestSession(inv, System.currentTimeMillis(), new ArrayList<>(), chestLoot, playerBefore));
     }
 
     @EventHandler
@@ -94,6 +107,10 @@ public class ChestListener implements Listener {
         List<Long> clicks = session.clicks();
         Player player = (Player) event.getPlayer();
 
+        if (clearOnClosePlayers.contains(uuid)) {
+            removeLootedItems(player, session);
+        }
+
         if (clicks.isEmpty()) {
             player.sendMessage(ChatColor.translateAlternateColorCodes('&',
                     "&b[箱子统计] &f未点击物品 &7| &f开关延迟: &e" + total + "ms"));
@@ -121,7 +138,59 @@ public class ChestListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        sessions.remove(event.getPlayer().getUniqueId());
+        UUID uuid = event.getPlayer().getUniqueId();
+        sessions.remove(uuid);
+        clearOnClosePlayers.remove(uuid);
+    }
+
+    private static void removeLootedItems(Player player, ChestSession session) {
+        PlayerInventory playerInv = player.getInventory();
+        Map<ItemStack, Integer> chestAfter = countItems(session.inventory().getContents());
+        Map<ItemStack, Integer> playerAfter = countItems(playerInv.getContents());
+        boolean changed = false;
+
+        for (Map.Entry<ItemStack, Integer> entry : session.chestLoot().entrySet()) {
+            ItemStack template = entry.getKey();
+            int taken = entry.getValue() - chestAfter.getOrDefault(template, 0);
+            int gained = playerAfter.getOrDefault(template, 0) - session.playerBefore().getOrDefault(template, 0);
+            int toRemove = Math.min(taken, gained);
+            if (toRemove <= 0) {
+                continue;
+            }
+            changed = true;
+            for (int i = 0; i < playerInv.getSize() && toRemove > 0; i++) {
+                ItemStack slot = playerInv.getItem(i);
+                if (slot == null || !slot.isSimilar(template)) {
+                    continue;
+                }
+                int amt = slot.getAmount();
+                if (amt <= toRemove) {
+                    playerInv.setItem(i, null);
+                    toRemove -= amt;
+                } else {
+                    slot.setAmount(amt - toRemove);
+                    playerInv.setItem(i, slot);
+                    toRemove = 0;
+                }
+            }
+        }
+
+        if (changed) {
+            player.updateInventory();
+        }
+    }
+
+    private static Map<ItemStack, Integer> countItems(ItemStack[] items) {
+        Map<ItemStack, Integer> counts = new HashMap<>();
+        for (ItemStack item : items) {
+            if (item == null || item.getType() == Material.AIR) {
+                continue;
+            }
+            ItemStack key = item.clone();
+            key.setAmount(1);
+            counts.merge(key, item.getAmount(), Integer::sum);
+        }
+        return counts;
     }
 
     private static void fillSkyWarsLoot(Inventory inv) {
