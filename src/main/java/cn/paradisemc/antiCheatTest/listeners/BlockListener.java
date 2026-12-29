@@ -3,8 +3,6 @@ package cn.paradisemc.antiCheatTest.listeners;
 import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import cn.paradisemc.antiCheatTest.config.PluginConfig;
 import org.bukkit.GameMode;
-import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -63,18 +61,17 @@ public class BlockListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onBlockFlow(BlockFromToEvent event) {
-        Material blockType = event.getBlock().getType();
+        if (!event.getBlock().isLiquid()) {
+            return;
+        }
 
-        if (blockType == Material.WATER || blockType == Material.LAVA) {
-            PluginConfig.ScaffoldSection area = scaffold();
-            Location sourceLocation = event.getBlock().getLocation();
-            Location targetLocation = event.getToBlock().getLocation();
-
-            if (area.isInRange(sourceLocation) || area.isInRange(targetLocation)) {
-                event.setCancelled(true);
-            }
+        PluginConfig.ScaffoldSection area = scaffold();
+        boolean sourceIn = area.isInRange(event.getBlock().getLocation());
+        boolean targetIn = area.isInRange(event.getToBlock().getLocation());
+        if (sourceIn != targetIn) {
+            event.setCancelled(true);
         }
     }
 
