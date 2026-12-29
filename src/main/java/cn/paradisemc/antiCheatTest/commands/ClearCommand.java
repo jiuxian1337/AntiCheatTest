@@ -1,59 +1,71 @@
 package cn.paradisemc.antiCheatTest.commands;
 
-import cn.paradisemc.antiCheatTest.AntiCheatTest;
-import cn.paradisemc.antiCheatTest.utils.ScaffoldArea;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
-import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.StringUtil;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * @Author：jiuxian_baka
  * @Date：2026/1/27
  */
-public class ClearCommand implements CommandExecutor {
+public class ClearCommand implements TabExecutor {
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (sender instanceof Player) {
-            Player player = (Player) sender;
-            if (!player.hasPermission("anticheattest.clear")) {
-                player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+        if (!sender.hasPermission("anticheattest.clear")) {
+            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+            return true;
+        }
+
+        Player target;
+        if (args.length == 0) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /clear <玩家>"));
+                return true;
+            }
+            target = player;
+        } else {
+            boolean targetingSelf = sender instanceof Player player && args[0].equalsIgnoreCase(player.getName());
+            if (!targetingSelf && !sender.hasPermission("anticheattest.clear.others")) {
+                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+                return true;
+            }
+            target = Bukkit.getPlayerExact(args[0]);
+            if (target == null) {
+                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b找不到玩家: " + args[0]));
                 return true;
             }
         }
 
-        AntiCheatTest plugin = AntiCheatTest.getInstance();
-        World world = Bukkit.getWorld(plugin.getConfig().getString("scaffold.world"));
+        target.getInventory().clear();
+        target.getInventory().setArmorContents(new ItemStack[4]);
 
-        if (world == null) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b世界不存在"));
-            return true;
+        if (target.equals(sender)) {
+            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b背包已清空"));
+        } else {
+            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b已清空 " + target.getName() + " 的背包"));
         }
-
-        ScaffoldArea area = new ScaffoldArea();
-        int minX = area.getMinX();
-        int maxX = area.getMaxX();
-        int minY = area.getMinY();
-        int maxY = area.getMaxY();
-        int minZ = area.getMinZ();
-        int maxZ = area.getMaxZ();
-
-        for (int x = minX; x <= maxX; x++) {
-            for (int y = minY; y <= maxY; y++) {
-                for (int z = minZ; z <= maxZ; z++) {
-                    Block block = world.getBlockAt(x, y, z);
-                    block.setType(Material.AIR);
-                }
-            }
-        }
-
-        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&b搭路区方块已清除"));
         return true;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (args.length == 1 && sender.hasPermission("anticheattest.clear.others")) {
+            List<String> names = new ArrayList<>();
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                names.add(online.getName());
+            }
+            return StringUtil.copyPartialMatches(args[0], names, new ArrayList<>());
+        }
+        return Collections.emptyList();
     }
 }

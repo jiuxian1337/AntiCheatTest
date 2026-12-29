@@ -3,10 +3,9 @@ package cn.paradisemc.antiCheatTest;
 import cn.paradisemc.antiCheatTest.commands.*;
 import cn.paradisemc.antiCheatTest.listeners.*;
 import cn.paradisemc.antiCheatTest.placeholderapi.AntiCheatExpansion;
+import com.comphenix.protocol.ProtocolLibrary;
 import lombok.Getter;
-import lombok.Setter;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class AntiCheatTest extends JavaPlugin {
@@ -25,6 +24,9 @@ public final class AntiCheatTest extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new DamageListener(), this);
         Bukkit.getPluginManager().registerEvents(new InteractionListener(), this);
         Bukkit.getPluginManager().registerEvents(new DeathListener(), this);
+        Bukkit.getPluginManager().registerEvents(new ChestListener(), this);
+        Bukkit.getPluginManager().registerEvents(new BedListener(), this);
+        BedListener.registerPacketListener(this);
 
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new AntiCheatExpansion().register();
@@ -40,15 +42,17 @@ public final class AntiCheatTest extends JavaPlugin {
         this.getCommand("gmsp").setExecutor(new GmspCommand());
         this.getCommand("back").setExecutor(new BackCommand());
         this.getCommand("kill").setExecutor(new KillCommand());
+        this.getCommand("give").setExecutor(new GiveCommand());
+        this.getCommand("effect").setExecutor(new EffectCommand());
 
         ClearBlock.run();
-        this.getCommand("damage").setExecutor(new DamageCommand());
         Bukkit.getServer().getLogger().info("AntiCheatTest 启动了");
 
     }
 
     @Override
     public void onDisable() {
+        ProtocolLibrary.getProtocolManager().removePacketListeners(this);
         Bukkit.getServer().getLogger().info("AntiCheatTest 被害死了");
     }
 }

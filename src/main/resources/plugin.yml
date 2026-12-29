@@ -23,7 +23,7 @@ commands:
     aliases:
       - c
     description: clear
-    usage: /<command>
+    usage: /<command> [player]
   spawn:
     aliases:
       - s
@@ -50,7 +50,13 @@ commands:
     aliases:
       - k
     description: kill
-    usage: /<command>
+    usage: /<command> [player]
+  give:
+    description: give
+    usage: /<command> [player] <item> [amount] [data]
+  effect:
+    description: effect
+    usage: /<command> [player] <effect|clear> [seconds] [amplifier] [hideParticles]
 
 permissions:
   anticheattest.damage:
@@ -61,6 +67,9 @@ permissions:
     default: true
   anticheattest.clear:
     description: clear
+    default: true
+  anticheattest.clear.others:
+    description: clear others
     default: op
   anticheattest.spawn:
     description: spawn
@@ -83,3 +92,18 @@ permissions:
   anticheattest.kill:
     description: kill
     default: true
+  anticheattest.kill.others:
+    description: kill others
+    default: op
+  anticheattest.give:
+    description: give
+    default: true
+  anticheattest.give.others:
+    description: give others
+    default: op
+  anticheattest.effect:
+    description: effect
+    default: true
+  anticheattest.effect.others:
+    description: effect others
+    default: op

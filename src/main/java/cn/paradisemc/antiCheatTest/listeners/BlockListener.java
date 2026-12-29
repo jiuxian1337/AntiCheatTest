@@ -6,6 +6,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockFromToEvent;
@@ -18,7 +19,7 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
  */
 public class BlockListener implements Listener {
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
         if (player.getGameMode() == GameMode.CREATIVE) {
@@ -28,6 +29,9 @@ public class BlockListener implements Listener {
         ScaffoldArea area = new ScaffoldArea();
 
         if (!area.isInRange(event.getBlock().getLocation())) {
+            if (event.getBlock().getType() == Material.BED_BLOCK) {
+                BedListener.onProtectedBedBreak(player);
+            }
             event.setCancelled(true);
         }
     }
