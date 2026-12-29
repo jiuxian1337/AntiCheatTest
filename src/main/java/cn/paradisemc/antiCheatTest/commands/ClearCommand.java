@@ -1,7 +1,7 @@
 package cn.paradisemc.antiCheatTest.commands;
 
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -22,26 +22,26 @@ public class ClearCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("anticheattest.clear")) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+            AntiCheatTest.error(sender, "你没有权限这样做");
             return true;
         }
 
         Player target;
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /clear <玩家>"));
+                AntiCheatTest.error(sender, "用法: /clear <玩家>");
                 return true;
             }
             target = player;
         } else {
             boolean targetingSelf = sender instanceof Player player && args[0].equalsIgnoreCase(player.getName());
             if (!targetingSelf && !sender.hasPermission("anticheattest.clear.others")) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+                AntiCheatTest.error(sender, "你没有权限这样做");
                 return true;
             }
             target = Bukkit.getPlayerExact(args[0]);
             if (target == null) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b找不到玩家: " + args[0]));
+                AntiCheatTest.error(sender, "找不到玩家: &f" + args[0]);
                 return true;
             }
         }
@@ -50,9 +50,9 @@ public class ClearCommand implements TabExecutor {
         target.getInventory().setArmorContents(new ItemStack[4]);
 
         if (target.equals(sender)) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b背包已清空"));
+            AntiCheatTest.send(sender, "背包已清空");
         } else {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b已清空 " + target.getName() + " 的背包"));
+            AntiCheatTest.send(sender, "已清空 &b" + target.getName() + " &f的背包");
         }
         return true;
     }

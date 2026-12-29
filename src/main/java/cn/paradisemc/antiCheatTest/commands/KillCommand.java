@@ -1,7 +1,7 @@
 package cn.paradisemc.antiCheatTest.commands;
 
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -21,35 +21,35 @@ public class KillCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("anticheattest.kill")) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+            AntiCheatTest.error(sender, "你没有权限这样做");
             return true;
         }
 
         Player target;
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /kill <玩家>"));
+                AntiCheatTest.error(sender, "用法: /kill <玩家>");
                 return true;
             }
             target = player;
         } else {
             boolean targetingSelf = sender instanceof Player player && args[0].equalsIgnoreCase(player.getName());
             if (!targetingSelf && !sender.hasPermission("anticheattest.kill.others")) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+                AntiCheatTest.error(sender, "你没有权限这样做");
                 return true;
             }
             target = Bukkit.getPlayerExact(args[0]);
             if (target == null) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b找不到玩家: " + args[0]));
+                AntiCheatTest.error(sender, "找不到玩家: &f" + args[0]);
                 return true;
             }
         }
 
         target.setHealth(0);
         if (target.equals(sender)) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&bGoodbye cruel world..."));
+            AntiCheatTest.send(sender, "Goodbye cruel world...");
         } else {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b已杀死 " + target.getName()));
+            AntiCheatTest.send(sender, "已击杀 &b" + target.getName());
         }
         return true;
     }

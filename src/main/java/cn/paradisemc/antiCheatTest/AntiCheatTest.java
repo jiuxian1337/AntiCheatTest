@@ -7,6 +7,8 @@ import cn.paradisemc.antiCheatTest.listeners.*;
 import cn.paradisemc.antiCheatTest.placeholderapi.AntiCheatExpansion;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class AntiCheatTest extends JavaPlugin {
@@ -14,6 +16,24 @@ public final class AntiCheatTest extends JavaPlugin {
     private static AntiCheatTest instance;
     @Getter
     private ConfigManager<PluginConfig> configManager;
+
+    private static final String PREFIX = "&b[ACT] &f";
+
+    public static String color(String text) {
+        return ChatColor.translateAlternateColorCodes('&', text);
+    }
+
+    public static void send(CommandSender sender, String message) {
+        sender.sendMessage(color(PREFIX + message));
+    }
+
+    public static void error(CommandSender sender, String message) {
+        sender.sendMessage(color(PREFIX + "&c" + message));
+    }
+
+    public static void broadcast(String message) {
+        Bukkit.broadcastMessage(color(PREFIX + message));
+    }
 
     @Override
     public void onEnable() {

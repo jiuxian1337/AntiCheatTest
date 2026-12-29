@@ -1,7 +1,7 @@
 package cn.paradisemc.antiCheatTest.commands;
 
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -33,14 +33,13 @@ public class GiveCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("anticheattest.give")) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+            AntiCheatTest.error(sender, "你没有权限这样做");
             return true;
         }
 
         boolean canTargetOthers = sender.hasPermission("anticheattest.give.others");
         if (args.length == 0) {
-            String usage = canTargetOthers ? "&b用法: /give [玩家] <物品> [数量] [数据值]" : "&b用法: /give <物品> [数量] [数据值]";
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', usage));
+            AntiCheatTest.error(sender, canTargetOthers ? "用法: /give [玩家] <物品> [数量] [数据值]" : "用法: /give <物品> [数量] [数据值]");
             return true;
         }
 
@@ -48,12 +47,12 @@ public class GiveCommand implements TabExecutor {
         int offset;
         if (!(sender instanceof Player player)) {
             if (args.length < 2) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /give <玩家> <物品> [数量] [数据值]"));
+                AntiCheatTest.error(sender, "用法: /give <玩家> <物品> [数量] [数据值]");
                 return true;
             }
             target = Bukkit.getPlayerExact(args[0]);
             if (target == null) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b找不到玩家: " + args[0]));
+                AntiCheatTest.error(sender, "找不到玩家: &f" + args[0]);
                 return true;
             }
             offset = 1;
@@ -63,11 +62,11 @@ public class GiveCommand implements TabExecutor {
                     || (args.length >= 2 && parseMaterial(args[1]) != null && !isInt(args[1])));
             if (firstIsPlayer) {
                 if (!matched.equals(player) && !canTargetOthers) {
-                    sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+                    AntiCheatTest.error(sender, "你没有权限这样做");
                     return true;
                 }
                 if (args.length < 2) {
-                    sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /give [玩家] <物品> [数量] [数据值]"));
+                    AntiCheatTest.error(sender, "用法: /give [玩家] <物品> [数量] [数据值]");
                     return true;
                 }
                 target = matched;
@@ -85,7 +84,7 @@ public class GiveCommand implements TabExecutor {
             try {
                 data = Short.parseShort(itemArg.substring(colon + 1));
             } catch (NumberFormatException e) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b无效的数据值: " + itemArg.substring(colon + 1)));
+                AntiCheatTest.error(sender, "无效的数据值: &f" + itemArg.substring(colon + 1));
                 return true;
             }
             itemArg = itemArg.substring(0, colon);
@@ -93,7 +92,7 @@ public class GiveCommand implements TabExecutor {
 
         Material material = Material.matchMaterial(itemArg);
         if (material == null || material == Material.AIR) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b未知物品: " + args[offset]));
+            AntiCheatTest.error(sender, "未知物品: &f" + args[offset]);
             return true;
         }
 
@@ -102,11 +101,11 @@ public class GiveCommand implements TabExecutor {
             try {
                 amount = Integer.parseInt(args[offset + 1]);
             } catch (NumberFormatException e) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b无效的数量: " + args[offset + 1]));
+                AntiCheatTest.error(sender, "无效的数量: &f" + args[offset + 1]);
                 return true;
             }
             if (amount < 1 || amount > 2304) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b数量必须在 1 到 2304 之间"));
+                AntiCheatTest.error(sender, "数量必须在 1 到 2304 之间");
                 return true;
             }
         }
@@ -115,7 +114,7 @@ public class GiveCommand implements TabExecutor {
             try {
                 data = Short.parseShort(args[offset + 2]);
             } catch (NumberFormatException e) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b无效的数据值: " + args[offset + 2]));
+                AntiCheatTest.error(sender, "无效的数据值: &f" + args[offset + 2]);
                 return true;
             }
         }
@@ -123,9 +122,9 @@ public class GiveCommand implements TabExecutor {
         target.getInventory().addItem(new ItemStack(material, amount, data));
         String itemName = material.name().toLowerCase(Locale.ROOT);
         if (target.equals(sender)) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b已获得 " + amount + " 个 " + itemName));
+            AntiCheatTest.send(sender, "已获得 &b" + amount + " &f个 &b" + itemName);
         } else {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b已给予 " + target.getName() + " " + amount + " 个 " + itemName));
+            AntiCheatTest.send(sender, "已给予 &b" + target.getName() + " " + amount + " &f个 &b" + itemName);
         }
         return true;
     }

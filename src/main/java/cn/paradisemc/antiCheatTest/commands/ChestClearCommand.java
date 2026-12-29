@@ -3,7 +3,6 @@ package cn.paradisemc.antiCheatTest.commands;
 import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import cn.paradisemc.antiCheatTest.listeners.ChestListener;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -23,7 +22,7 @@ public class ChestClearCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("anticheattest.chestclear")) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+            AntiCheatTest.error(sender, "你没有权限这样做");
             return true;
         }
 
@@ -32,13 +31,13 @@ public class ChestClearCommand implements TabExecutor {
 
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /chestclear <玩家> [true|false]"));
+                AntiCheatTest.error(sender, "用法: /chestclear <玩家> [true|false]");
                 return true;
             }
             target = player;
         } else if (args.length == 1 && parseState(args[0]) != null) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /chestclear <玩家> [true|false]"));
+                AntiCheatTest.error(sender, "用法: /chestclear <玩家> [true|false]");
                 return true;
             }
             target = player;
@@ -46,18 +45,18 @@ public class ChestClearCommand implements TabExecutor {
         } else {
             boolean targetingSelf = sender instanceof Player player && args[0].equalsIgnoreCase(player.getName());
             if (!targetingSelf && !sender.hasPermission("anticheattest.chestclear.others")) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+                AntiCheatTest.error(sender, "你没有权限这样做");
                 return true;
             }
             target = Bukkit.getPlayerExact(args[0]);
             if (target == null) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b找不到玩家: " + args[0]));
+                AntiCheatTest.error(sender, "找不到玩家: &f" + args[0]);
                 return true;
             }
             if (args.length >= 2) {
                 desiredState = parseState(args[1]);
                 if (desiredState == null) {
-                    sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /chestclear [玩家] [true|false]"));
+                    AntiCheatTest.error(sender, "用法: /chestclear [玩家] [true|false]");
                     return true;
                 }
             }
@@ -71,9 +70,9 @@ public class ChestClearCommand implements TabExecutor {
 
         String statusText = newState ? "&a已开启" : "&c已关闭";
         if (target.equals(sender)) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b关闭箱子后自动清除取出物品: " + statusText));
+            AntiCheatTest.send(sender, "关箱清物: " + statusText);
         } else {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b已将 " + target.getName() + " 关闭箱子后自动清除取出物品设为: " + statusText));
+            AntiCheatTest.send(sender, "已将 &b" + target.getName() + " &f的关箱清物设为: " + statusText);
         }
         return true;
     }

@@ -6,7 +6,6 @@ import cn.paradisemc.antiCheatTest.listeners.ChestListener;
 import cn.paradisemc.antiCheatTest.listeners.DamageListener;
 import cn.paradisemc.antiCheatTest.listeners.HungerListener;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -53,17 +52,17 @@ public class MenuCommand implements CommandExecutor, Listener {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(color("&b只有玩家可以使用此命令"));
+            AntiCheatTest.error(sender, "只有玩家可以使用此命令");
             return true;
         }
         if (!player.hasPermission("anticheattest.menu")) {
-            player.sendMessage(color("&b你没有权限这样做!"));
+            AntiCheatTest.error(player, "你没有权限这样做");
             return true;
         }
 
         boolean admin = player.hasPermission("anticheattest.menu.admin");
         Inventory inv = Bukkit.createInventory(new MenuHolder(admin), admin ? 27 : 9,
-                color(admin ? "&8管理菜单" : "&8个人设置"));
+                AntiCheatTest.color(admin ? "&8[ACT] 管理菜单" : "&8[ACT] 个人设置"));
         render(inv, player, admin);
         player.openInventory(inv);
         return true;
@@ -139,11 +138,11 @@ public class MenuCommand implements CommandExecutor, Listener {
         ItemStack item = new ItemStack(enabled ? Material.EMERALD_BLOCK : Material.REDSTONE_BLOCK);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName(color((enabled ? "&a" : "&c") + name));
+            meta.setDisplayName(AntiCheatTest.color((enabled ? "&a" : "&c") + name));
             meta.setLore(List.of(
-                    color("&7状态: " + (enabled ? "&a已开启" : "&c已关闭")),
-                    color("&8" + desc),
-                    color("&e点击切换")
+                    AntiCheatTest.color("&7状态: " + (enabled ? "&a已开启" : "&c已关闭")),
+                    AntiCheatTest.color("&8" + desc),
+                    AntiCheatTest.color("&e点击切换")
             ));
             item.setItemMeta(meta);
         }
@@ -152,7 +151,7 @@ public class MenuCommand implements CommandExecutor, Listener {
 
     private static boolean toggleFly(Player player) {
         if (!player.hasPermission("anticheattest.fly")) {
-            player.sendMessage(color("&b你没有权限这样做!"));
+            AntiCheatTest.error(player, "你没有权限这样做");
             return false;
         }
         boolean next = !player.getAllowFlight();
@@ -163,7 +162,7 @@ public class MenuCommand implements CommandExecutor, Listener {
 
     private static boolean toggleDamage(Player player, PluginConfig cfg) {
         if (!player.hasPermission("anticheattest.damage")) {
-            player.sendMessage(color("&b你没有权限这样做!"));
+            AntiCheatTest.error(player, "你没有权限这样做");
             return false;
         }
         boolean current = DamageListener.damageMap.getOrDefault(player, cfg.getDamage().isDefaultDisabled());
@@ -173,7 +172,7 @@ public class MenuCommand implements CommandExecutor, Listener {
 
     private static boolean toggleChestClear(Player player, PluginConfig cfg) {
         if (!player.hasPermission("anticheattest.chestclear")) {
-            player.sendMessage(color("&b你没有权限这样做!"));
+            AntiCheatTest.error(player, "你没有权限这样做");
             return false;
         }
         boolean current = ChestListener.clearOnCloseMap.getOrDefault(player.getUniqueId(), cfg.getChestClear().isDefaultEnabled());
@@ -183,7 +182,7 @@ public class MenuCommand implements CommandExecutor, Listener {
 
     private static boolean toggleHunger(Player player, PluginConfig cfg) {
         if (!player.hasPermission("anticheattest.hunger")) {
-            player.sendMessage(color("&b你没有权限这样做!"));
+            AntiCheatTest.error(player, "你没有权限这样做");
             return false;
         }
         boolean current = HungerListener.allowHungerLossMap.getOrDefault(player.getUniqueId(), cfg.getHunger().isAllowLoss());
@@ -206,9 +205,5 @@ public class MenuCommand implements CommandExecutor, Listener {
             }
         }
         return true;
-    }
-
-    private static String color(String text) {
-        return ChatColor.translateAlternateColorCodes('&', text);
     }
 }

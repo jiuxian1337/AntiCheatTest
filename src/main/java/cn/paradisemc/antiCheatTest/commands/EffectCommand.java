@@ -1,7 +1,7 @@
 package cn.paradisemc.antiCheatTest.commands;
 
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -58,16 +58,15 @@ public class EffectCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("anticheattest.effect")) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+            AntiCheatTest.error(sender, "你没有权限这样做");
             return true;
         }
 
         boolean canTargetOthers = sender.hasPermission("anticheattest.effect.others");
         if (args.length == 0) {
-            String usage = canTargetOthers
-                    ? "&b用法: /effect [玩家] <效果|clear> [秒数] [等级] [隐藏粒子]"
-                    : "&b用法: /effect <效果|clear> [秒数] [等级] [隐藏粒子]";
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', usage));
+            AntiCheatTest.error(sender, canTargetOthers
+                    ? "用法: /effect [玩家] <效果|clear> [秒数] [等级] [隐藏粒子]"
+                    : "用法: /effect <效果|clear> [秒数] [等级] [隐藏粒子]");
             return true;
         }
 
@@ -75,12 +74,12 @@ public class EffectCommand implements TabExecutor {
         int offset;
         if (!(sender instanceof Player player)) {
             if (args.length < 2) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /effect <玩家> <效果|clear> [秒数] [等级] [隐藏粒子]"));
+                AntiCheatTest.error(sender, "用法: /effect <玩家> <效果|clear> [秒数] [等级] [隐藏粒子]");
                 return true;
             }
             target = Bukkit.getPlayerExact(args[0]);
             if (target == null) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b找不到玩家: " + args[0]));
+                AntiCheatTest.error(sender, "找不到玩家: &f" + args[0]);
                 return true;
             }
             offset = 1;
@@ -89,11 +88,11 @@ public class EffectCommand implements TabExecutor {
             boolean firstIsPlayer = matched != null && !args[0].equalsIgnoreCase("clear") && parseEffect(args[0]) == null;
             if (firstIsPlayer) {
                 if (!matched.equals(player) && !canTargetOthers) {
-                    sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b你没有权限这样做!"));
+                    AntiCheatTest.error(sender, "你没有权限这样做");
                     return true;
                 }
                 if (args.length < 2) {
-                    sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b用法: /effect [玩家] <效果|clear> [秒数] [等级] [隐藏粒子]"));
+                    AntiCheatTest.error(sender, "用法: /effect [玩家] <效果|clear> [秒数] [等级] [隐藏粒子]");
                     return true;
                 }
                 target = matched;
@@ -110,16 +109,16 @@ public class EffectCommand implements TabExecutor {
                 target.removePotionEffect(effect.getType());
             }
             if (target.equals(sender)) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b已清除所有药水效果"));
+                AntiCheatTest.send(sender, "已清除所有药水效果");
             } else {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b已清除 " + target.getName() + " 的所有药水效果"));
+                AntiCheatTest.send(sender, "已清除 &b" + target.getName() + " &f的所有药水效果");
             }
             return true;
         }
 
         PotionEffectType type = parseEffect(effectArg);
         if (type == null) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b未知效果: " + effectArg));
+            AntiCheatTest.error(sender, "未知效果: &f" + effectArg);
             return true;
         }
 
@@ -128,11 +127,11 @@ public class EffectCommand implements TabExecutor {
             try {
                 seconds = Integer.parseInt(args[offset + 1]);
             } catch (NumberFormatException e) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b无效的秒数: " + args[offset + 1]));
+                AntiCheatTest.error(sender, "无效的秒数: &f" + args[offset + 1]);
                 return true;
             }
             if (seconds < 0 || seconds > 1000000) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b秒数必须在 0 到 1000000 之间"));
+                AntiCheatTest.error(sender, "秒数必须在 0 到 1000000 之间");
                 return true;
             }
         }
@@ -142,11 +141,11 @@ public class EffectCommand implements TabExecutor {
             try {
                 amplifier = Integer.parseInt(args[offset + 2]);
             } catch (NumberFormatException e) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b无效的等级: " + args[offset + 2]));
+                AntiCheatTest.error(sender, "无效的等级: &f" + args[offset + 2]);
                 return true;
             }
             if (amplifier < 0 || amplifier > 255) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b等级必须在 0 到 255 之间"));
+                AntiCheatTest.error(sender, "等级必须在 0 到 255 之间");
                 return true;
             }
         }
@@ -156,9 +155,9 @@ public class EffectCommand implements TabExecutor {
         if (seconds == 0) {
             target.removePotionEffect(type);
             if (target.equals(sender)) {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b已移除效果 " + effectArg.toLowerCase(Locale.ROOT)));
+                AntiCheatTest.send(sender, "已移除效果 &b" + effectArg.toLowerCase(Locale.ROOT));
             } else {
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b已移除 " + target.getName() + " 的效果 " + effectArg.toLowerCase(Locale.ROOT)));
+                AntiCheatTest.send(sender, "已移除 &b" + target.getName() + " &f的效果 &b" + effectArg.toLowerCase(Locale.ROOT));
             }
             return true;
         }
@@ -166,9 +165,9 @@ public class EffectCommand implements TabExecutor {
         target.addPotionEffect(new PotionEffect(type, seconds * 20, amplifier, false, !hideParticles), true);
         String name = effectArg.toLowerCase(Locale.ROOT);
         if (target.equals(sender)) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b已获得效果 " + name + " " + (amplifier + 1) + " (" + seconds + "秒)"));
+            AntiCheatTest.send(sender, "已获得效果 &b" + name + " " + (amplifier + 1) + " &7(" + seconds + "秒)");
         } else {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b已给予 " + target.getName() + " 效果 " + name + " " + (amplifier + 1) + " (" + seconds + "秒)"));
+            AntiCheatTest.send(sender, "已给予 &b" + target.getName() + " &f效果 &b" + name + " " + (amplifier + 1) + " &7(" + seconds + "秒)");
         }
         return true;
     }

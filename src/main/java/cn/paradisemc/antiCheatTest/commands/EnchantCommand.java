@@ -2,7 +2,6 @@ package cn.paradisemc.antiCheatTest.commands;
 
 import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -42,15 +41,15 @@ public class EnchantCommand implements CommandExecutor, Listener {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(color("&b只有玩家可以使用此命令"));
+            AntiCheatTest.error(sender, "只有玩家可以使用此命令");
             return true;
         }
         if (!player.hasPermission("anticheattest.enchant")) {
-            player.sendMessage(color("&b你没有权限这样做!"));
+            AntiCheatTest.error(player, "你没有权限这样做");
             return true;
         }
 
-        Inventory inv = Bukkit.createInventory(new EnchantHolder(), SIZE, color("&8附魔菜单"));
+        Inventory inv = Bukkit.createInventory(new EnchantHolder(), SIZE, AntiCheatTest.color("&8[ACT] 附魔菜单"));
         ItemStack pane = createFiller();
         for (int row = 0; row < 6; row++) {
             for (int col = 0; col < 3; col++) {
@@ -183,11 +182,11 @@ public class EnchantCommand implements CommandExecutor, Listener {
             String title = level > 0
                     ? "&a" + ench.getName() + " &fLv." + level
                     : "&7" + ench.getName() + " &8(未附魔)";
-            meta.setDisplayName(color(title));
+            meta.setDisplayName(AntiCheatTest.color(title));
             meta.setLore(List.of(
-                    color("&7当前等级: &f" + level + " &8(原版上限: " + ench.getMaxLevel() + ")"),
-                    color("&a左键: +1 等级"),
-                    color("&c右键: -1 等级")
+                    AntiCheatTest.color("&7当前等级: &f" + level + " &8(原版上限: " + ench.getMaxLevel() + ")"),
+                    AntiCheatTest.color("&a左键: +1 等级"),
+                    AntiCheatTest.color("&c右键: -1 等级")
             ));
             icon.setItemMeta(meta);
         }
@@ -223,9 +222,5 @@ public class EnchantCommand implements CommandExecutor, Listener {
 
     private static boolean isAir(ItemStack item) {
         return item == null || item.getType() == Material.AIR;
-    }
-
-    private static String color(String text) {
-        return ChatColor.translateAlternateColorCodes('&', text);
     }
 }

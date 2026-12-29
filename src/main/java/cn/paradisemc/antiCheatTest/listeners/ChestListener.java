@@ -2,7 +2,6 @@ package cn.paradisemc.antiCheatTest.listeners;
 
 import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.block.Chest;
 import org.bukkit.enchantments.Enchantment;
@@ -112,8 +111,7 @@ public class ChestListener implements Listener {
         }
 
         if (clicks.isEmpty()) {
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&',
-                    "&b[箱子统计] &f未点击物品 &7| &f开关延迟: &e" + total + "ms"));
+            AntiCheatTest.send(player, "箱子统计 &7| &f未点击物品 &7| &f开关延迟: &b" + total + "ms");
             return;
         }
 
@@ -121,30 +119,27 @@ public class ChestListener implements Listener {
         long closeDelay = closeTime - clicks.get(clicks.size() - 1);
         double avgAll = total / (double) (clicks.size() + 1);
 
-        player.sendMessage(ChatColor.translateAlternateColorCodes('&',
-                String.format("&b[箱子统计] &f点击: &e%d次 &7| &f总耗时: &e%dms", clicks.size(), total)));
+        AntiCheatTest.send(player, String.format("箱子统计 &7| &f点击: &b%d次 &7| &f总耗时: &b%dms", clicks.size(), total));
 
         if (clicks.size() >= 2) {
             double avgClick = (clicks.get(clicks.size() - 1) - clicks.get(0)) / (double) (clicks.size() - 1);
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&',
-                    String.format("&b[延迟统计] &f开启: &e%dms &7| &f点击平均: &e%.1fms &7| &f关闭: &e%dms &7| &f总平均: &e%.1fms",
-                            openDelay, avgClick, closeDelay, avgAll)));
+            AntiCheatTest.send(player, String.format("延迟统计 &7| &f开启: &b%dms &7| &f点击平均: &b%.1fms &7| &f关闭: &b%dms &7| &f总平均: &b%.1fms",
+                    openDelay, avgClick, closeDelay, avgAll));
         } else {
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&',
-                    String.format("&b[延迟统计] &f开启: &e%dms &7| &f关闭: &e%dms &7| &f总平均: &e%.1fms",
-                            openDelay, closeDelay, avgAll)));
+            AntiCheatTest.send(player, String.format("延迟统计 &7| &f开启: &b%dms &7| &f关闭: &b%dms &7| &f总平均: &b%.1fms",
+                    openDelay, closeDelay, avgAll));
         }
 
-        StringBuilder details = new StringBuilder("&b[每次点击] ");
+        StringBuilder details = new StringBuilder("每次点击 &7| ");
         long prev = session.openTime();
         for (int i = 0; i < clicks.size(); i++) {
             if (i > 0) {
                 details.append(" &7| ");
             }
-            details.append("&f#").append(i + 1).append(": &e").append(clicks.get(i) - prev).append("ms");
+            details.append("&f#").append(i + 1).append(": &b").append(clicks.get(i) - prev).append("ms");
             prev = clicks.get(i);
         }
-        player.sendMessage(ChatColor.translateAlternateColorCodes('&', details.toString()));
+        AntiCheatTest.send(player, details.toString());
     }
 
     @EventHandler

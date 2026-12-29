@@ -1,5 +1,6 @@
 package cn.paradisemc.antiCheatTest.listeners;
 
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerCommon;
@@ -12,7 +13,6 @@ import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -77,7 +77,7 @@ public class BedListener implements Listener {
                                     return;
                                 }
                                 if (cancelled) {
-                                    sendActionBar(player, "&c挖床失败 (被拦截)");
+                                    sendActionBar(player, "&c✘ 挖床失败 &7(被拦截)");
                                     return;
                                 }
                                 if (now - lastBreakHandled.getOrDefault(uuid, 0L) >= 150L) {
@@ -85,13 +85,13 @@ public class BedListener implements Listener {
                                 }
                             } else if (digType == DiggingAction.CANCELLED_DIGGING) {
                                 if (diggingBeds.remove(uuid) && now - lastBreakHandled.getOrDefault(uuid, 0L) >= 150L) {
-                                    sendActionBar(player, "&c挖床已取消");
+                                    sendActionBar(player, "&e• 挖床已取消");
                                 }
                             } else {
                                 if (cancelled) {
                                     if (isBed || diggingBeds.contains(uuid)) {
                                         diggingBeds.remove(uuid);
-                                        sendActionBar(player, "&c挖床失败 (被拦截)");
+                                        sendActionBar(player, "&c✘ 挖床失败 &7(被拦截)");
                                     }
                                     return;
                                 }
@@ -106,7 +106,7 @@ public class BedListener implements Listener {
                                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                                     if (player.isOnline() && lastBreakHandled.getOrDefault(uuid, 0L) < stopTime - 50L) {
                                         diggingBeds.remove(uuid);
-                                        sendActionBar(player, "&c挖床失败 (未挖掉)");
+                                        sendActionBar(player, "&c✘ 挖床失败 &7(未挖掉)");
                                     }
                                 }, 2L);
                             }
@@ -133,7 +133,7 @@ public class BedListener implements Listener {
         protectedSuccess.add(uuid);
         diggingBeds.remove(uuid);
         lastBreakHandled.put(uuid, System.currentTimeMillis());
-        sendActionBar(player, "&a挖床成功!");
+        sendActionBar(player, "&a✔ 挖床成功");
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -148,20 +148,20 @@ public class BedListener implements Listener {
         }
         diggingBeds.remove(uuid);
         lastBreakHandled.put(uuid, System.currentTimeMillis());
-        sendActionBar(player, event.isCancelled() ? "&c挖床失败 (被取消)" : "&a挖床成功!");
+        sendActionBar(player, event.isCancelled() ? "&c✘ 挖床失败 &7(被取消)" : "&a✔ 挖床成功");
     }
 
     @EventHandler
     public void onItemHeld(PlayerItemHeldEvent event) {
         if (diggingBeds.remove(event.getPlayer().getUniqueId())) {
-            sendActionBar(event.getPlayer(), "&c挖床已取消");
+            sendActionBar(event.getPlayer(), "&e• 挖床已取消");
         }
     }
 
     @EventHandler
     public void onDeath(PlayerDeathEvent event) {
         if (diggingBeds.remove(event.getEntity().getUniqueId())) {
-            sendActionBar(event.getEntity(), "&c挖床失败 (已死亡)");
+            sendActionBar(event.getEntity(), "&c✘ 挖床失败 &7(已死亡)");
         }
     }
 
@@ -175,7 +175,7 @@ public class BedListener implements Listener {
 
     private static void sendActionBar(Player player, String message) {
         PacketEvents.getAPI().getPlayerManager().getUser(player).sendMessage(
-                Component.text(ChatColor.translateAlternateColorCodes('&', message)),
+                Component.text(AntiCheatTest.color(message)),
                 ChatTypes.GAME_INFO
         );
     }

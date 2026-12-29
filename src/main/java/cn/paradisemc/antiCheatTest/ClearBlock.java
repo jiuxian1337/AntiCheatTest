@@ -2,7 +2,6 @@ package cn.paradisemc.antiCheatTest;
 
 import cn.paradisemc.antiCheatTest.config.PluginConfig;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -15,9 +14,9 @@ public class ClearBlock {
 
     private static final int ONE_MINUTE_WARNING = 60;
     private static final int TEN_SECONDS_WARNING = 10;
-    private static final String MESSAGE_CLEARED = "&b搭路区域方块已清除";
-    private static final String MESSAGE_ONE_MINUTE = "&b搭路区域将在 1 分钟后被清除!";
-    private static final String MESSAGE_TEN_SECONDS = "&b搭路区域将在 10 秒后被清除!";
+    private static final String MESSAGE_CLEARED = "搭路区域方块已清除";
+    private static final String MESSAGE_ONE_MINUTE = "搭路区域将在 &b1 分钟 &f后清除";
+    private static final String MESSAGE_TEN_SECONDS = "搭路区域将在 &b10 秒 &f后清除";
 
     public static void run() {
         new BukkitRunnable() {
@@ -39,15 +38,15 @@ public class ClearBlock {
 
                 if (secondsLeft <= 0) {
                     clearScaffoldArea(cfg.getScaffold());
-                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', MESSAGE_CLEARED));
+                    AntiCheatTest.broadcast(MESSAGE_CLEARED);
                     secondsLeft = currentInterval;
                     return;
                 }
 
                 if (secondsLeft == ONE_MINUTE_WARNING) {
-                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', MESSAGE_ONE_MINUTE));
+                    AntiCheatTest.broadcast(MESSAGE_ONE_MINUTE);
                 } else if (secondsLeft == TEN_SECONDS_WARNING) {
-                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', MESSAGE_TEN_SECONDS));
+                    AntiCheatTest.broadcast(MESSAGE_TEN_SECONDS);
                 }
                 secondsLeft--;
             }
