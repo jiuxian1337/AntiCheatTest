@@ -42,6 +42,7 @@ public final class AntiCheatTest extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new DeathListener(), this);
         Bukkit.getPluginManager().registerEvents(new ChestListener(), this);
         Bukkit.getPluginManager().registerEvents(new BedListener(), this);
+        Bukkit.getPluginManager().registerEvents(new SpawnListener(), this);
         BedListener.registerPacketListener(this);
 
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
