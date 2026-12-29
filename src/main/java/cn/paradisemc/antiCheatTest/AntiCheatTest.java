@@ -47,7 +47,7 @@ public final class AntiCheatTest extends JavaPlugin {
         BedListener.registerPacketListener(this);
 
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
-            new AntiCheatExpansion().register();
+            new AntiCheatExpansion().register(this);
         }
 
         this.getCommand("damage").setExecutor(new DamageCommand());
@@ -80,6 +80,7 @@ public final class AntiCheatTest extends JavaPlugin {
             configManager.close();
         }
         BedListener.unregisterPacketListener();
+        AntiCheatExpansion.unregisterPacketListener();
         Bukkit.getServer().getLogger().info("AntiCheatTest 被害死了");
     }
 }
