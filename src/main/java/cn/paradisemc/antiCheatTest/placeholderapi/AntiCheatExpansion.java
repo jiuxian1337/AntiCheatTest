@@ -46,6 +46,7 @@ public class AntiCheatExpansion extends PlaceholderExpansion implements Listener
     private static final Map<UUID, ConcurrentLinkedDeque<Long>> ppsIn = new ConcurrentHashMap<>();
     private static final Map<UUID, ConcurrentLinkedDeque<Long>> ppsOut = new ConcurrentHashMap<>();
     private static final Map<UUID, ConcurrentLinkedDeque<Long>> cpsLeft = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> lastLeftClick = new ConcurrentHashMap<>();
     private static final Map<UUID, ConcurrentLinkedDeque<Long>> cpsRight = new ConcurrentHashMap<>();
     private static final Map<UUID, BpsSample> bpsMap = new ConcurrentHashMap<>();
     private static final Map<UUID, TimerState> timerMap = new ConcurrentHashMap<>();
@@ -99,7 +100,12 @@ public class AntiCheatExpansion extends PlaceholderExpansion implements Listener
     @EventHandler
     public void onAnimation(PlayerAnimationEvent event) {
         if (event.getAnimationType() == PlayerAnimationType.ARM_SWING) {
-            recordTimestamp(cpsLeft, event.getPlayer().getUniqueId());
+            UUID uuid = event.getPlayer().getUniqueId();
+            long now = System.currentTimeMillis();
+            Long prev = lastLeftClick.put(uuid, now);
+            if (prev == null || now - prev >= 20L) {
+                recordTimestamp(cpsLeft, uuid);
+            }
         }
     }
 
@@ -120,6 +126,7 @@ public class AntiCheatExpansion extends PlaceholderExpansion implements Listener
         ppsIn.remove(uuid);
         ppsOut.remove(uuid);
         cpsLeft.remove(uuid);
+        lastLeftClick.remove(uuid);
         cpsRight.remove(uuid);
         bpsMap.remove(uuid);
         timerMap.remove(uuid);
