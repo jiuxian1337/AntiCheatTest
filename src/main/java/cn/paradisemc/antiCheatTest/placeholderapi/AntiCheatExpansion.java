@@ -8,8 +8,6 @@ import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
-import com.github.retrooper.packetevents.protocol.player.InteractionHand;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientAnimation;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;
@@ -18,6 +16,8 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerAnimationEvent;
+import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
@@ -72,11 +72,7 @@ public class AntiCheatExpansion extends PlaceholderExpansion implements Listener
                             updateTimerBalance(uuid, false);
                         }
 
-                        if (packetType == PacketType.Play.Client.ANIMATION) {
-                            if (new WrapperPlayClientAnimation(event).getHand() == InteractionHand.MAIN_HAND) {
-                                recordTimestamp(cpsLeft, uuid);
-                            }
-                        } else if (packetType == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT
+                        if (packetType == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT
                                 || packetType == PacketType.Play.Client.USE_ITEM) {
                             recordTimestamp(cpsRight, uuid);
                         }
@@ -97,6 +93,13 @@ public class AntiCheatExpansion extends PlaceholderExpansion implements Listener
         if (packetListener != null) {
             PacketEvents.getAPI().getEventManager().unregisterListener(packetListener);
             packetListener = null;
+        }
+    }
+
+    @EventHandler
+    public void onAnimation(PlayerAnimationEvent event) {
+        if (event.getAnimationType() == PlayerAnimationType.ARM_SWING) {
+            recordTimestamp(cpsLeft, event.getPlayer().getUniqueId());
         }
     }
 
