@@ -26,7 +26,7 @@ public class DamageCommand implements CommandExecutor {
             return true;
         }
 
-        boolean currentStatus = DamageListener.damageMap.getOrDefault(player, false);
+        boolean currentStatus = DamageListener.damageMap.getOrDefault(player, true);
         boolean newStatus = !currentStatus;
         DamageListener.damageMap.put(player, newStatus);
 

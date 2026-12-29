@@ -1,8 +1,12 @@
 package cn.paradisemc.antiCheatTest.listeners;
 
 import cn.paradisemc.antiCheatTest.utils.ScaffoldArea;
+import org.bukkit.GameMode;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 
 /**
@@ -13,21 +17,16 @@ public class InteractionListener implements Listener {
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
-        if (event.getClickedBlock() == null) {
+        if (event.getAction() != Action.LEFT_CLICK_BLOCK || event.getClickedBlock() == null) {
+            return;
+        }
+        if (event.getPlayer().getGameMode() == GameMode.CREATIVE) {
             return;
         }
 
-        ScaffoldArea area = new ScaffoldArea();
-
-        if (!area.isInteractionAllowed(event.getClickedBlock().getLocation())) {
-            String blockType = event.getClickedBlock().getType().name();
-            if (blockType.contains("BUTTON") ||
-                blockType.equals("NOTE_BLOCK") ||
-                blockType.contains("TRAPDOOR") ||
-                blockType.contains("FENCE_GATE") ||
-                blockType.contains("DOOR")) {
-                return;
-            }
+        Block clicked = event.getClickedBlock();
+        Block fire = clicked.getType() == Material.FIRE ? clicked : clicked.getRelative(event.getBlockFace());
+        if (fire.getType() == Material.FIRE && !new ScaffoldArea().isInRange(fire.getLocation())) {
             event.setCancelled(true);
         }
     }

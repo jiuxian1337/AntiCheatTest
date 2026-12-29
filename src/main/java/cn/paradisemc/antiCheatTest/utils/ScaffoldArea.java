@@ -40,20 +40,6 @@ public class ScaffoldArea {
                 && z >= minZ && z <= maxZ;
     }
 
-    public boolean isInteractionAllowed(Location location) {
-        if (!location.getWorld().getName().equals(worldName)) {
-            return false;
-        }
-
-        int x = location.getBlockX();
-        int y = location.getBlockY();
-        int z = location.getBlockZ();
-
-        return x >= minX && x <= maxX
-                && y >= (minY - 1) && y <= maxY
-                && z >= minZ && z <= maxZ;
-    }
-
     public String getWorldName() {
         return worldName;
     }
