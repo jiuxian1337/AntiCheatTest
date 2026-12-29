@@ -25,10 +25,14 @@ public final class AntiCheatTest extends JavaPlugin {
         instance = this;
         this.configManager = ConfigManager.builder(PluginConfig.class, getDataFolder().toPath().resolve("config.yml"))
                 .currentVersion(PluginConfig.CURRENT_VERSION)
-                .languageExtractor(PluginConfig::getLanguage)
-                .autoReloadExtractor(PluginConfig::isAutoReload)
-                .commentResource("comments", getClassLoader())
-                .dispatcher(task -> Bukkit.getScheduler().runTask(this, task))
+                .language(PluginConfig::getLanguage)
+                .autoReload(PluginConfig::isAutoReload)
+                .comments("comments")
+                .dispatcher(task -> {
+                    if (isEnabled()) {
+                        Bukkit.getScheduler().runTask(this, task);
+                    }
+                })
                 .logger(getLogger())
                 .build();
         this.configManager.init();
@@ -68,7 +72,7 @@ public final class AntiCheatTest extends JavaPlugin {
     @Override
     public void onDisable() {
         if (configManager != null) {
-            configManager.shutdown();
+            configManager.close();
         }
         ProtocolLibrary.getProtocolManager().removePacketListeners(this);
         Bukkit.getServer().getLogger().info("AntiCheatTest 被害死了");

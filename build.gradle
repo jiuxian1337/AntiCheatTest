@@ -8,7 +8,6 @@ group = 'cn.paradisemc'
 version = '1337'
 
 repositories {
-    mavenLocal()
     mavenCentral()
     maven { url = "https://jitpack.io" }
     maven {
@@ -30,7 +29,7 @@ dependencies {
     compileOnly("net.dmulloy2:ProtocolLib:5.4.0")
     compileOnly("me.clip:placeholderapi:2.11.6")
 
-    implementation("cc.configurateneko:configurate-neko:1.0.0")
+    implementation("com.github.jiuxian1337:ConfigurateNeko:1.1.0")
 
     compileOnly("org.projectlombok:lombok:1.18.42")
     annotationProcessor("org.projectlombok:lombok:1.18.42")

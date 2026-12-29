@@ -1,6 +1,5 @@
 package cn.paradisemc.antiCheatTest.config;
 
-import cc.configurateneko.annotation.CommentKey;
 import cc.configurateneko.annotation.DurationRange;
 import cc.configurateneko.annotation.NotBlank;
 import cc.configurateneko.annotation.Range;
@@ -23,36 +22,28 @@ public class PluginConfig {
 
     @Setting("config-version")
     @Range(min = 1, max = 100)
-    @CommentKey("config-version")
     private int version = CURRENT_VERSION;
 
     @Setting("language")
     @NotBlank
-    @CommentKey("language")
     private String language = "zh_CN";
 
     @Setting("auto-reload")
-    @CommentKey("auto-reload")
     private boolean autoReload = true;
 
     @Setting("scaffold")
-    @CommentKey("scaffold")
     private ScaffoldSection scaffold = new ScaffoldSection();
 
     @Setting("clear-block")
-    @CommentKey("clear-block")
     private ClearBlockSection clearBlock = new ClearBlockSection();
 
     @Setting("spawn")
-    @CommentKey("spawn")
     private SpawnSection spawn = new SpawnSection();
 
     @Setting("damage")
-    @CommentKey("damage")
     private DamageSection damage = new DamageSection();
 
     @Setting("chest-clear")
-    @CommentKey("chest-clear")
     private ChestClearSection chestClear = new ChestClearSection();
 
     @Getter
@@ -61,7 +52,6 @@ public class PluginConfig {
     public static class ScaffoldSection {
         @Setting("world")
         @NotBlank
-        @CommentKey("scaffold.world")
         private String world = "world";
 
         @Setting("x1")
@@ -109,12 +99,10 @@ public class PluginConfig {
     @ConfigSerializable
     public static class ClearBlockSection {
         @Setting("enabled")
-        @CommentKey("clear-block.enabled")
         private boolean enabled = true;
 
         @Setting("interval")
         @DurationRange(min = "15s")
-        @CommentKey("clear-block.interval")
         private Duration interval = Duration.ofSeconds(300);
     }
 
@@ -153,7 +141,6 @@ public class PluginConfig {
     @ConfigSerializable
     public static class DamageSection {
         @Setting("default-disabled")
-        @CommentKey("damage.default-disabled")
         private boolean defaultDisabled = true;
     }
 
@@ -162,7 +149,6 @@ public class PluginConfig {
     @ConfigSerializable
     public static class ChestClearSection {
         @Setting("default-enabled")
-        @CommentKey("chest-clear.default-enabled")
         private boolean defaultEnabled = true;
     }
 }

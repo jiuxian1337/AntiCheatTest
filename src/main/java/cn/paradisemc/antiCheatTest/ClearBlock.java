@@ -53,7 +53,7 @@ public class ClearBlock {
             }
 
             private int intervalSeconds() {
-                return (int) Math.max(15L, AntiCheatTest.getInstance().getConfigManager().getConfig().getClearBlock().getInterval().getSeconds());
+                return (int) AntiCheatTest.getInstance().getConfigManager().getConfig().getClearBlock().getInterval().getSeconds();
             }
 
             private void clearScaffoldArea(PluginConfig.ScaffoldSection area) {

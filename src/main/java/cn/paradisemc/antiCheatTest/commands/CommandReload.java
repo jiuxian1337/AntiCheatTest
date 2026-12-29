@@ -20,7 +20,7 @@ public class CommandReload implements CommandExecutor {
             return true;
         }
 
-        ConfigManager.ReloadResult<PluginConfig> result = AntiCheatTest.getInstance().getConfigManager().reload();
+        ConfigManager.ReloadResult result = AntiCheatTest.getInstance().getConfigManager().reload();
         if (!result.success()) {
             sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
                     "&c配置重载失败 (" + result.elapsedMs() + "ms): " + String.join("; ", result.errors())));
