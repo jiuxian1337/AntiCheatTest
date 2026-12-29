@@ -61,8 +61,11 @@ public final class AntiCheatTest extends JavaPlugin {
         this.getCommand("kill").setExecutor(new KillCommand());
         this.getCommand("give").setExecutor(new GiveCommand());
         this.getCommand("effect").setExecutor(new EffectCommand());
+        MenuCommand menuCommand = new MenuCommand();
+        Bukkit.getPluginManager().registerEvents(menuCommand, this);
         this.getCommand("chestclear").setExecutor(new ChestClearCommand());
         this.getCommand("actreload").setExecutor(new CommandReload());
+        this.getCommand("menu").setExecutor(menuCommand);
 
         ClearBlock.run();
         Bukkit.getServer().getLogger().info("AntiCheatTest 启动了");

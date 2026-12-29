@@ -5,6 +5,7 @@ import cc.configurateneko.annotation.NotBlank;
 import cc.configurateneko.annotation.Range;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -28,6 +29,7 @@ public class PluginConfig {
     @NotBlank
     private String language = "zh_CN";
 
+    @Setter
     @Setting("auto-reload")
     private boolean autoReload = true;
 
@@ -98,6 +100,7 @@ public class PluginConfig {
     @NoArgsConstructor
     @ConfigSerializable
     public static class ClearBlockSection {
+        @Setter
         @Setting("enabled")
         private boolean enabled = true;
 
@@ -140,6 +143,7 @@ public class PluginConfig {
     @NoArgsConstructor
     @ConfigSerializable
     public static class DamageSection {
+        @Setter
         @Setting("default-disabled")
         private boolean defaultDisabled = true;
     }
@@ -148,6 +152,7 @@ public class PluginConfig {
     @NoArgsConstructor
     @ConfigSerializable
     public static class ChestClearSection {
+        @Setter
         @Setting("default-enabled")
         private boolean defaultEnabled = true;
     }

@@ -67,6 +67,11 @@ commands:
       - actr
     description: reload config
     usage: /<command>
+  menu:
+    aliases:
+      - m
+    description: open settings menu
+    usage: /<command>
 
 permissions:
   anticheattest.damage:
@@ -125,4 +130,10 @@ permissions:
     default: op
   anticheattest.reload:
     description: reload config
+    default: op
+  anticheattest.menu:
+    description: open settings menu
+    default: true
+  anticheattest.menu.admin:
+    description: view and toggle server settings in menu
     default: op

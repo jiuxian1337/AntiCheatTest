@@ -1,0 +1,190 @@
+package cn.paradisemc.antiCheatTest.commands;
+
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
+import cn.paradisemc.antiCheatTest.config.PluginConfig;
+import cn.paradisemc.antiCheatTest.listeners.ChestListener;
+import cn.paradisemc.antiCheatTest.listeners.DamageListener;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.regex.Pattern;
+
+public class MenuCommand implements CommandExecutor, Listener {
+
+    private static final int SLOT_FLY = 2;
+    private static final int SLOT_DAMAGE = 4;
+    private static final int SLOT_CHEST_CLEAR = 6;
+
+    private static final int SLOT_AUTO_RELOAD = 19;
+    private static final int SLOT_CLEAR_BLOCK = 21;
+    private static final int SLOT_DEFAULT_DAMAGE = 23;
+    private static final int SLOT_DEFAULT_CHEST_CLEAR = 25;
+
+    private record MenuHolder(boolean admin) implements InventoryHolder {
+        @Override
+        public Inventory getInventory() {
+            return null;
+        }
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(color("&b只有玩家可以使用此命令"));
+            return true;
+        }
+        if (!player.hasPermission("anticheattest.menu")) {
+            player.sendMessage(color("&b你没有权限这样做!"));
+            return true;
+        }
+
+        boolean admin = player.hasPermission("anticheattest.menu.admin");
+        Inventory inv = Bukkit.createInventory(new MenuHolder(admin), admin ? 27 : 9,
+                color(admin ? "&8管理菜单" : "&8个人设置"));
+        render(inv, player, admin);
+        player.openInventory(inv);
+        return true;
+    }
+
+    @EventHandler
+    public void onInventoryClick(InventoryClickEvent event) {
+        if (!(event.getInventory().getHolder() instanceof MenuHolder holder)) {
+            return;
+        }
+        event.setCancelled(true);
+
+        int slot = event.getRawSlot();
+        if (slot < 0 || slot >= event.getInventory().getSize() || !(event.getWhoClicked() instanceof Player player)) {
+            return;
+        }
+
+        PluginConfig cfg = AntiCheatTest.getInstance().getConfigManager().getConfig();
+        boolean changed = switch (slot) {
+            case SLOT_FLY -> toggleFly(player);
+            case SLOT_DAMAGE -> toggleDamage(player, cfg);
+            case SLOT_CHEST_CLEAR -> toggleChestClear(player, cfg);
+            case SLOT_AUTO_RELOAD -> holder.admin() && toggleServerOption("auto-reload", !cfg.isAutoReload(), () -> cfg.setAutoReload(!cfg.isAutoReload()));
+            case SLOT_CLEAR_BLOCK -> holder.admin() && toggleServerOption("enabled", !cfg.getClearBlock().isEnabled(), () -> cfg.getClearBlock().setEnabled(!cfg.getClearBlock().isEnabled()));
+            case SLOT_DEFAULT_DAMAGE -> holder.admin() && toggleServerOption("default-disabled", !cfg.getDamage().isDefaultDisabled(), () -> cfg.getDamage().setDefaultDisabled(!cfg.getDamage().isDefaultDisabled()));
+            case SLOT_DEFAULT_CHEST_CLEAR -> holder.admin() && toggleServerOption("default-enabled", !cfg.getChestClear().isDefaultEnabled(), () -> cfg.getChestClear().setDefaultEnabled(!cfg.getChestClear().isDefaultEnabled()));
+            default -> false;
+        };
+
+        if (changed) {
+            render(event.getInventory(), player, holder.admin());
+        }
+    }
+
+    @EventHandler
+    public void onInventoryDrag(InventoryDragEvent event) {
+        if (event.getInventory().getHolder() instanceof MenuHolder) {
+            event.setCancelled(true);
+        }
+    }
+
+    private static void render(Inventory inv, Player player, boolean admin) {
+        PluginConfig cfg = AntiCheatTest.getInstance().getConfigManager().getConfig();
+
+        boolean fly = player.getAllowFlight();
+        boolean damageDisabled = DamageListener.damageMap.getOrDefault(player, cfg.getDamage().isDefaultDisabled());
+        boolean chestClear = ChestListener.clearOnCloseMap.getOrDefault(player.getUniqueId(), cfg.getChestClear().isDefaultEnabled());
+
+        inv.setItem(SLOT_FLY, toggleItem("飞行 (/fly)", fly, "切换个人飞行权限"));
+        inv.setItem(SLOT_DAMAGE, toggleItem("禁用伤害 (/damage)", damageDisabled, "开启后免疫所有伤害"));
+        inv.setItem(SLOT_CHEST_CLEAR, toggleItem("关箱清物 (/chestclear)", chestClear, "关闭箱子后删除取出物品"));
+
+        if (!admin) {
+            return;
+        }
+
+        inv.setItem(SLOT_AUTO_RELOAD, toggleItem("配置自动重载", cfg.isAutoReload(), "config: auto-reload"));
+        inv.setItem(SLOT_CLEAR_BLOCK, toggleItem("定时清理搭路区", cfg.getClearBlock().isEnabled(), "config: clear-block.enabled"));
+        inv.setItem(SLOT_DEFAULT_DAMAGE, toggleItem("默认禁用伤害", cfg.getDamage().isDefaultDisabled(), "config: damage.default-disabled"));
+        inv.setItem(SLOT_DEFAULT_CHEST_CLEAR, toggleItem("默认关箱清物", cfg.getChestClear().isDefaultEnabled(), "config: chest-clear.default-enabled"));
+    }
+
+    private static ItemStack toggleItem(String name, boolean enabled, String desc) {
+        ItemStack item = new ItemStack(enabled ? Material.EMERALD_BLOCK : Material.REDSTONE_BLOCK);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(color((enabled ? "&a" : "&c") + name));
+            meta.setLore(List.of(
+                    color("&7状态: " + (enabled ? "&a已开启" : "&c已关闭")),
+                    color("&8" + desc),
+                    color("&e点击切换")
+            ));
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private static boolean toggleFly(Player player) {
+        if (!player.hasPermission("anticheattest.fly")) {
+            player.sendMessage(color("&b你没有权限这样做!"));
+            return false;
+        }
+        boolean next = !player.getAllowFlight();
+        player.setAllowFlight(next);
+        player.setFlying(next);
+        return true;
+    }
+
+    private static boolean toggleDamage(Player player, PluginConfig cfg) {
+        if (!player.hasPermission("anticheattest.damage")) {
+            player.sendMessage(color("&b你没有权限这样做!"));
+            return false;
+        }
+        boolean current = DamageListener.damageMap.getOrDefault(player, cfg.getDamage().isDefaultDisabled());
+        DamageListener.damageMap.put(player, !current);
+        return true;
+    }
+
+    private static boolean toggleChestClear(Player player, PluginConfig cfg) {
+        if (!player.hasPermission("anticheattest.chestclear")) {
+            player.sendMessage(color("&b你没有权限这样做!"));
+            return false;
+        }
+        boolean current = ChestListener.clearOnCloseMap.getOrDefault(player.getUniqueId(), cfg.getChestClear().isDefaultEnabled());
+        ChestListener.clearOnCloseMap.put(player.getUniqueId(), !current);
+        return true;
+    }
+
+    private static boolean toggleServerOption(String yamlKey, boolean nextValue, Runnable applyMemory) {
+        applyMemory.run();
+        Path configPath = AntiCheatTest.getInstance().getDataFolder().toPath().resolve("config.yml");
+        if (Files.exists(configPath)) {
+            try {
+                String content = Files.readString(configPath, StandardCharsets.UTF_8);
+                Pattern pattern = Pattern.compile("^(\\s*" + Pattern.quote(yamlKey) + ":\\s*)(true|false)(\\s*(?:#.*)?)$", Pattern.MULTILINE);
+                String updated = pattern.matcher(content).replaceFirst("$1" + nextValue + "$3");
+                if (!updated.equals(content)) {
+                    Files.writeString(configPath, updated, StandardCharsets.UTF_8);
+                }
+            } catch (IOException ignored) {
+            }
+        }
+        return true;
+    }
+
+    private static String color(String text) {
+        return ChatColor.translateAlternateColorCodes('&', text);
+    }
+}
