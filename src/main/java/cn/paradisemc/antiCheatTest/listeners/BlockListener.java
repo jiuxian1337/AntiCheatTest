@@ -1,6 +1,7 @@
 package cn.paradisemc.antiCheatTest.listeners;
 
-import cn.paradisemc.antiCheatTest.utils.ScaffoldArea;
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
+import cn.paradisemc.antiCheatTest.config.PluginConfig;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -26,7 +27,7 @@ public class BlockListener implements Listener {
             return;
         }
 
-        ScaffoldArea area = new ScaffoldArea();
+        PluginConfig.ScaffoldSection area = scaffold();
 
         if (!area.isInRange(event.getBlock().getLocation())) {
             if (event.getBlock().getType() == Material.BED_BLOCK) {
@@ -43,9 +44,7 @@ public class BlockListener implements Listener {
             return;
         }
 
-        ScaffoldArea area = new ScaffoldArea();
-
-        if (!area.isInRange(event.getBlock().getLocation())) {
+        if (!scaffold().isInRange(event.getBlock().getLocation())) {
             event.setCancelled(true);
             return;
         }
@@ -59,7 +58,7 @@ public class BlockListener implements Listener {
             return;
         }
 
-        if (!new ScaffoldArea().isInRange(event.getBlockClicked().getRelative(event.getBlockFace()).getLocation())) {
+        if (!scaffold().isInRange(event.getBlockClicked().getRelative(event.getBlockFace()).getLocation())) {
             event.setCancelled(true);
         }
     }
@@ -69,7 +68,7 @@ public class BlockListener implements Listener {
         Material blockType = event.getBlock().getType();
 
         if (blockType == Material.WATER || blockType == Material.LAVA) {
-            ScaffoldArea area = new ScaffoldArea();
+            PluginConfig.ScaffoldSection area = scaffold();
             Location sourceLocation = event.getBlock().getLocation();
             Location targetLocation = event.getToBlock().getLocation();
 
@@ -77,5 +76,9 @@ public class BlockListener implements Listener {
                 event.setCancelled(true);
             }
         }
+    }
+
+    private static PluginConfig.ScaffoldSection scaffold() {
+        return AntiCheatTest.getInstance().getConfigManager().getConfig().getScaffold();
     }
 }

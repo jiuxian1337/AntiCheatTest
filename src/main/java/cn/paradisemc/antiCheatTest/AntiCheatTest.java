@@ -1,7 +1,8 @@
 package cn.paradisemc.antiCheatTest;
 
+import cc.configurateneko.ConfigManager;
 import cn.paradisemc.antiCheatTest.commands.*;
-import cn.paradisemc.antiCheatTest.config.ConfigManager;
+import cn.paradisemc.antiCheatTest.config.PluginConfig;
 import cn.paradisemc.antiCheatTest.listeners.*;
 import cn.paradisemc.antiCheatTest.placeholderapi.AntiCheatExpansion;
 import com.comphenix.protocol.ProtocolLibrary;
@@ -13,7 +14,7 @@ public final class AntiCheatTest extends JavaPlugin {
     @Getter
     private static AntiCheatTest instance;
     @Getter
-    private ConfigManager configManager;
+    private ConfigManager<PluginConfig> configManager;
 
     @Override
     public void onEnable() {
@@ -22,7 +23,14 @@ public final class AntiCheatTest extends JavaPlugin {
             return;
         }
         instance = this;
-        this.configManager = new ConfigManager(this);
+        this.configManager = ConfigManager.builder(PluginConfig.class, getDataFolder().toPath().resolve("config.yml"))
+                .currentVersion(PluginConfig.CURRENT_VERSION)
+                .languageExtractor(PluginConfig::getLanguage)
+                .autoReloadExtractor(PluginConfig::isAutoReload)
+                .commentResource("comments", getClassLoader())
+                .dispatcher(task -> Bukkit.getScheduler().runTask(this, task))
+                .logger(getLogger())
+                .build();
         this.configManager.init();
 
         Bukkit.getPluginManager().registerEvents(new BlockListener(), this);

@@ -1,6 +1,6 @@
 package cn.paradisemc.antiCheatTest.listeners;
 
-import cn.paradisemc.antiCheatTest.utils.ScaffoldArea;
+import cn.paradisemc.antiCheatTest.AntiCheatTest;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -26,7 +26,7 @@ public class InteractionListener implements Listener {
 
         Block clicked = event.getClickedBlock();
         Block fire = clicked.getType() == Material.FIRE ? clicked : clicked.getRelative(event.getBlockFace());
-        if (fire.getType() == Material.FIRE && !new ScaffoldArea().isInRange(fire.getLocation())) {
+        if (fire.getType() == Material.FIRE && !AntiCheatTest.getInstance().getConfigManager().getConfig().getScaffold().isInRange(fire.getLocation())) {
             event.setCancelled(true);
         }
     }

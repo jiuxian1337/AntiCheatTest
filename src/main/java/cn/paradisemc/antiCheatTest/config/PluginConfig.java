@@ -1,5 +1,9 @@
 package cn.paradisemc.antiCheatTest.config;
 
+import cc.configurateneko.annotation.CommentKey;
+import cc.configurateneko.annotation.DurationRange;
+import cc.configurateneko.annotation.NotBlank;
+import cc.configurateneko.annotation.Range;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.bukkit.Bukkit;
@@ -9,7 +13,6 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 
 import java.time.Duration;
-import java.util.List;
 
 @Getter
 @NoArgsConstructor
@@ -51,15 +54,6 @@ public class PluginConfig {
     @Setting("chest-clear")
     @CommentKey("chest-clear")
     private ChestClearSection chestClear = new ChestClearSection();
-
-    public void validate(List<String> errors) {
-        if (clearBlock.interval == null || clearBlock.interval.getSeconds() < 15) {
-            errors.add("clear-block.interval 必须不少于 15s (当前: " + clearBlock.interval + ")");
-        }
-        if (scaffold.y1 < 0 || scaffold.y1 > 255 || scaffold.y2 < 0 || scaffold.y2 > 255) {
-            errors.add("scaffold.y1/y2 必须在 0..255 之间");
-        }
-    }
 
     @Getter
     @NoArgsConstructor
@@ -119,6 +113,7 @@ public class PluginConfig {
         private boolean enabled = true;
 
         @Setting("interval")
+        @DurationRange(min = "15s")
         @CommentKey("clear-block.interval")
         private Duration interval = Duration.ofSeconds(300);
     }
