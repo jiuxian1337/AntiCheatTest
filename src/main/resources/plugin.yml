@@ -4,7 +4,7 @@ main: cn.paradisemc.antiCheatTest.AntiCheatTest
 api-version: '1.13'
 authors: [ DeepSeek, doubao. ChatGPT, Gemini, Claude, Copilot, Qwen, Kimi, Trae, Cursor, ZelenskyKlassMaster, ZelixKlassMaster, ParadiseShield, PhantomShield, Recaf, Gradle, Maven, ASM, YuShengjun, JVM]
 depend:
-  - ProtocolLib
+  - packetevents
 softdepend:
   - PlaceholderAPI
 

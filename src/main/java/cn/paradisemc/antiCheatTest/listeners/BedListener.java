@@ -1,14 +1,16 @@
 package cn.paradisemc.antiCheatTest.listeners;
 
-import com.comphenix.protocol.PacketType;
-import com.comphenix.protocol.ProtocolLibrary;
-import com.comphenix.protocol.events.ListenerPriority;
-import com.comphenix.protocol.events.PacketAdapter;
-import com.comphenix.protocol.events.PacketContainer;
-import com.comphenix.protocol.events.PacketEvent;
-import com.comphenix.protocol.wrappers.BlockPosition;
-import com.comphenix.protocol.wrappers.EnumWrappers;
-import com.comphenix.protocol.wrappers.WrappedChatComponent;
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketListenerCommon;
+import com.github.retrooper.packetevents.event.PacketListenerPriority;
+import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.protocol.chat.ChatTypes;
+import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.DiggingAction;
+import com.github.retrooper.packetevents.util.Vector3i;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -34,21 +36,29 @@ public class BedListener implements Listener {
     private static final Set<UUID> diggingBeds = new HashSet<>();
     private static final Set<UUID> protectedSuccess = new HashSet<>();
     private static final Map<UUID, Long> lastBreakHandled = new HashMap<>();
+    private static PacketListenerCommon packetListener;
 
     public static void registerPacketListener(Plugin plugin) {
-        ProtocolLibrary.getProtocolManager().addPacketListener(
-                new PacketAdapter(plugin, ListenerPriority.MONITOR, PacketType.Play.Client.BLOCK_DIG) {
+        packetListener = PacketEvents.getAPI().getEventManager().registerListener(
+                new PacketListenerAbstract(PacketListenerPriority.MONITOR) {
                     @Override
-                    public void onPacketReceiving(PacketEvent event) {
-                        EnumWrappers.PlayerDigType digType = event.getPacket().getPlayerDigTypes().read(0);
-                        if (digType != EnumWrappers.PlayerDigType.START_DESTROY_BLOCK
-                                && digType != EnumWrappers.PlayerDigType.ABORT_DESTROY_BLOCK
-                                && digType != EnumWrappers.PlayerDigType.STOP_DESTROY_BLOCK) {
+                    public void onPacketReceive(PacketReceiveEvent event) {
+                        if (event.getPacketType() != PacketType.Play.Client.PLAYER_DIGGING) {
+                            return;
+                        }
+                        WrapperPlayClientPlayerDigging packet = new WrapperPlayClientPlayerDigging(event);
+                        DiggingAction digType = packet.getAction();
+                        if (digType != DiggingAction.START_DIGGING
+                                && digType != DiggingAction.CANCELLED_DIGGING
+                                && digType != DiggingAction.FINISHED_DIGGING) {
                             return;
                         }
 
                         Player player = event.getPlayer();
-                        BlockPosition pos = event.getPacket().getBlockPositionModifier().read(0);
+                        if (player == null) {
+                            return;
+                        }
+                        Vector3i pos = packet.getBlockPosition();
                         boolean cancelled = event.isCancelled();
 
                         Bukkit.getScheduler().runTask(plugin, () -> {
@@ -61,7 +71,7 @@ public class BedListener implements Listener {
                             UUID uuid = player.getUniqueId();
                             long now = System.currentTimeMillis();
 
-                            if (digType == EnumWrappers.PlayerDigType.START_DESTROY_BLOCK) {
+                            if (digType == DiggingAction.START_DIGGING) {
                                 if (!isBed) {
                                     diggingBeds.remove(uuid);
                                     return;
@@ -73,7 +83,7 @@ public class BedListener implements Listener {
                                 if (now - lastBreakHandled.getOrDefault(uuid, 0L) >= 150L) {
                                     diggingBeds.add(uuid);
                                 }
-                            } else if (digType == EnumWrappers.PlayerDigType.ABORT_DESTROY_BLOCK) {
+                            } else if (digType == DiggingAction.CANCELLED_DIGGING) {
                                 if (diggingBeds.remove(uuid) && now - lastBreakHandled.getOrDefault(uuid, 0L) >= 150L) {
                                     sendActionBar(player, "&c挖床已取消");
                                 }
@@ -104,6 +114,13 @@ public class BedListener implements Listener {
                     }
                 }
         );
+    }
+
+    public static void unregisterPacketListener() {
+        if (packetListener != null) {
+            PacketEvents.getAPI().getEventManager().unregisterListener(packetListener);
+            packetListener = null;
+        }
     }
 
     public static void onProtectedBedBreak(Player player) {
@@ -152,10 +169,9 @@ public class BedListener implements Listener {
     }
 
     private static void sendActionBar(Player player, String message) {
-        PacketContainer packet = ProtocolLibrary.getProtocolManager().createPacket(PacketType.Play.Server.CHAT);
-        packet.getChatComponents().write(0,
-                WrappedChatComponent.fromLegacyText(ChatColor.translateAlternateColorCodes('&', message)));
-        packet.getBytes().write(0, (byte) 2);
-        ProtocolLibrary.getProtocolManager().sendServerPacket(player, packet);
+        PacketEvents.getAPI().getPlayerManager().getUser(player).sendMessage(
+                Component.text(ChatColor.translateAlternateColorCodes('&', message)),
+                ChatTypes.GAME_INFO
+        );
     }
 }

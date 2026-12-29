@@ -5,7 +5,6 @@ import cn.paradisemc.antiCheatTest.commands.*;
 import cn.paradisemc.antiCheatTest.config.PluginConfig;
 import cn.paradisemc.antiCheatTest.listeners.*;
 import cn.paradisemc.antiCheatTest.placeholderapi.AntiCheatExpansion;
-import com.comphenix.protocol.ProtocolLibrary;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -74,7 +73,7 @@ public final class AntiCheatTest extends JavaPlugin {
         if (configManager != null) {
             configManager.close();
         }
-        ProtocolLibrary.getProtocolManager().removePacketListeners(this);
+        BedListener.unregisterPacketListener();
         Bukkit.getServer().getLogger().info("AntiCheatTest 被害死了");
     }
 }

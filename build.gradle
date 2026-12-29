@@ -22,11 +22,15 @@ repositories {
         name = "placeholderapi"
         url = "https://repo.helpch.at/releases"
     }
+    maven {
+        name = "codemc-releases"
+        url = "https://repo.codemc.io/repository/maven-releases/"
+    }
 }
 
 dependencies {
     compileOnly("org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT")
-    compileOnly("net.dmulloy2:ProtocolLib:5.4.0")
+    compileOnly("com.github.retrooper:packetevents-spigot:2.14.0")
     compileOnly("me.clip:placeholderapi:2.11.6")
 
     implementation("com.github.jiuxian1337:ConfigurateNeko:1.1.0")
