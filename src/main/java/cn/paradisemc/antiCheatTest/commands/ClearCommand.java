@@ -21,27 +21,28 @@ public class ClearCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        var msg = AntiCheatTest.messages();
         if (!sender.hasPermission("anticheattest.clear")) {
-            AntiCheatTest.error(sender, "你没有权限这样做");
+            AntiCheatTest.send(sender, msg.getNoPermission());
             return true;
         }
 
         Player target;
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                AntiCheatTest.error(sender, "用法: /clear <玩家>");
+                AntiCheatTest.send(sender, msg.getClearUsage());
                 return true;
             }
             target = player;
         } else {
             boolean targetingSelf = sender instanceof Player player && args[0].equalsIgnoreCase(player.getName());
             if (!targetingSelf && !sender.hasPermission("anticheattest.clear.others")) {
-                AntiCheatTest.error(sender, "你没有权限这样做");
+                AntiCheatTest.send(sender, msg.getNoPermission());
                 return true;
             }
             target = Bukkit.getPlayerExact(args[0]);
             if (target == null) {
-                AntiCheatTest.error(sender, "找不到玩家: &f" + args[0]);
+                AntiCheatTest.send(sender, msg.getPlayerNotFound(), "player", args[0]);
                 return true;
             }
         }
@@ -50,9 +51,9 @@ public class ClearCommand implements TabExecutor {
         target.getInventory().setArmorContents(new ItemStack[4]);
 
         if (target.equals(sender)) {
-            AntiCheatTest.send(sender, "背包已清空");
+            AntiCheatTest.send(sender, msg.getClearSelf());
         } else {
-            AntiCheatTest.send(sender, "已清空 &b" + target.getName() + " &f的背包");
+            AntiCheatTest.send(sender, msg.getClearOther(), "player", target.getName());
         }
         return true;
     }

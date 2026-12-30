@@ -51,18 +51,19 @@ public class MenuCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        var msg = AntiCheatTest.messages();
         if (!(sender instanceof Player player)) {
-            AntiCheatTest.error(sender, "只有玩家可以使用此命令");
+            AntiCheatTest.send(sender, msg.getOnlyPlayer());
             return true;
         }
         if (!player.hasPermission("anticheattest.menu")) {
-            AntiCheatTest.error(player, "你没有权限这样做");
+            AntiCheatTest.send(player, msg.getNoPermission());
             return true;
         }
 
         boolean admin = player.hasPermission("anticheattest.menu.admin");
         Inventory inv = Bukkit.createInventory(new MenuHolder(admin), admin ? 27 : 9,
-                AntiCheatTest.color(admin ? "&8管理菜单" : "&8个人设置"));
+                AntiCheatTest.color(admin ? msg.getMenuTitleAdmin() : msg.getMenuTitlePlayer()));
         render(inv, player, admin);
         player.openInventory(inv);
         return true;
@@ -151,7 +152,7 @@ public class MenuCommand implements CommandExecutor, Listener {
 
     private static boolean toggleFly(Player player) {
         if (!player.hasPermission("anticheattest.fly")) {
-            AntiCheatTest.error(player, "你没有权限这样做");
+            AntiCheatTest.send(player, AntiCheatTest.messages().getNoPermission());
             return false;
         }
         boolean next = !player.getAllowFlight();
@@ -162,7 +163,7 @@ public class MenuCommand implements CommandExecutor, Listener {
 
     private static boolean toggleDamage(Player player, PluginConfig cfg) {
         if (!player.hasPermission("anticheattest.damage")) {
-            AntiCheatTest.error(player, "你没有权限这样做");
+            AntiCheatTest.send(player, AntiCheatTest.messages().getNoPermission());
             return false;
         }
         boolean current = DamageListener.damageMap.getOrDefault(player, cfg.getDamage().isDefaultDisabled());
@@ -172,7 +173,7 @@ public class MenuCommand implements CommandExecutor, Listener {
 
     private static boolean toggleChestClear(Player player, PluginConfig cfg) {
         if (!player.hasPermission("anticheattest.chestclear")) {
-            AntiCheatTest.error(player, "你没有权限这样做");
+            AntiCheatTest.send(player, AntiCheatTest.messages().getNoPermission());
             return false;
         }
         boolean current = ChestListener.clearOnCloseMap.getOrDefault(player.getUniqueId(), cfg.getChestClear().isDefaultEnabled());
@@ -182,7 +183,7 @@ public class MenuCommand implements CommandExecutor, Listener {
 
     private static boolean toggleHunger(Player player, PluginConfig cfg) {
         if (!player.hasPermission("anticheattest.hunger")) {
-            AntiCheatTest.error(player, "你没有权限这样做");
+            AntiCheatTest.send(player, AntiCheatTest.messages().getNoPermission());
             return false;
         }
         boolean current = HungerListener.allowHungerLossMap.getOrDefault(player.getUniqueId(), cfg.getHunger().isAllowLoss());

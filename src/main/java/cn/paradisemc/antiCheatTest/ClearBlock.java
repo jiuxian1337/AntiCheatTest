@@ -14,9 +14,6 @@ public class ClearBlock {
 
     private static final int ONE_MINUTE_WARNING = 60;
     private static final int TEN_SECONDS_WARNING = 10;
-    private static final String MESSAGE_CLEARED = "搭路区域方块已清除";
-    private static final String MESSAGE_ONE_MINUTE = "搭路区域将在 &b1 分钟 &f后清除";
-    private static final String MESSAGE_TEN_SECONDS = "搭路区域将在 &b10 秒 &f后清除";
 
     public static void run() {
         new BukkitRunnable() {
@@ -38,15 +35,15 @@ public class ClearBlock {
 
                 if (secondsLeft <= 0) {
                     clearScaffoldArea(cfg.getScaffold());
-                    AntiCheatTest.broadcast(MESSAGE_CLEARED);
+                    AntiCheatTest.broadcast(cfg.getMessages().getClearBlockDone());
                     secondsLeft = currentInterval;
                     return;
                 }
 
                 if (secondsLeft == ONE_MINUTE_WARNING) {
-                    AntiCheatTest.broadcast(MESSAGE_ONE_MINUTE);
+                    AntiCheatTest.broadcast(cfg.getMessages().getClearBlockOneMinute());
                 } else if (secondsLeft == TEN_SECONDS_WARNING) {
-                    AntiCheatTest.broadcast(MESSAGE_TEN_SECONDS);
+                    AntiCheatTest.broadcast(cfg.getMessages().getClearBlockTenSeconds());
                 }
                 secondsLeft--;
             }

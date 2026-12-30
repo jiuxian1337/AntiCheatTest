@@ -40,16 +40,17 @@ public class EnchantCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        var msg = AntiCheatTest.messages();
         if (!(sender instanceof Player player)) {
-            AntiCheatTest.error(sender, "只有玩家可以使用此命令");
+            AntiCheatTest.send(sender, msg.getOnlyPlayer());
             return true;
         }
         if (!player.hasPermission("anticheattest.enchant")) {
-            AntiCheatTest.error(player, "你没有权限这样做");
+            AntiCheatTest.send(player, msg.getNoPermission());
             return true;
         }
 
-        Inventory inv = Bukkit.createInventory(new EnchantHolder(), SIZE, AntiCheatTest.color("&8附魔菜单"));
+        Inventory inv = Bukkit.createInventory(new EnchantHolder(), SIZE, AntiCheatTest.color(msg.getEnchantTitle()));
         ItemStack pane = createFiller();
         for (int row = 0; row < 6; row++) {
             for (int col = 0; col < 3; col++) {

@@ -17,20 +17,28 @@ public final class AntiCheatTest extends JavaPlugin {
     @Getter
     private ConfigManager<PluginConfig> configManager;
 
+    public static PluginConfig.MessagesSection messages() {
+        return instance.getConfigManager().getConfig().getMessages();
+    }
+
     public static String color(String text) {
         return ChatColor.translateAlternateColorCodes('&', text);
     }
 
-    public static void send(CommandSender sender, String message) {
-        sender.sendMessage(color("&f" + message));
+    public static String format(String template, Object... kv) {
+        String out = template;
+        for (int i = 0; i + 1 < kv.length; i += 2) {
+            out = out.replace("{" + kv[i] + "}", String.valueOf(kv[i + 1]));
+        }
+        return color(out);
     }
 
-    public static void error(CommandSender sender, String message) {
-        sender.sendMessage(color("&c" + message));
+    public static void send(CommandSender sender, String template, Object... kv) {
+        sender.sendMessage(format(template, kv));
     }
 
-    public static void broadcast(String message) {
-        Bukkit.broadcastMessage(color("&f" + message));
+    public static void broadcast(String template, Object... kv) {
+        Bukkit.broadcastMessage(format(template, kv));
     }
 
     @Override

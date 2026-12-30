@@ -110,8 +110,9 @@ public class ChestListener implements Listener {
             removeLootedItems(player, session);
         }
 
+        var msg = AntiCheatTest.messages();
         if (clicks.isEmpty()) {
-            AntiCheatTest.send(player, "箱子统计 &7| &f未点击物品 &7| &f开关延迟: &b" + total + "ms");
+            AntiCheatTest.send(player, msg.getChestNoClick(), "total", total);
             return;
         }
 
@@ -119,27 +120,32 @@ public class ChestListener implements Listener {
         long closeDelay = closeTime - clicks.get(clicks.size() - 1);
         double avgAll = total / (double) (clicks.size() + 1);
 
-        AntiCheatTest.send(player, String.format("箱子统计 &7| &f点击: &b%d次 &7| &f总耗时: &b%dms", clicks.size(), total));
+        AntiCheatTest.send(player, msg.getChestSummary(), "clicks", clicks.size(), "total", total);
 
         if (clicks.size() >= 2) {
             double avgClick = (clicks.get(clicks.size() - 1) - clicks.get(0)) / (double) (clicks.size() - 1);
-            AntiCheatTest.send(player, String.format("延迟统计 &7| &f开启: &b%dms &7| &f点击平均: &b%.1fms &7| &f关闭: &b%dms &7| &f总平均: &b%.1fms",
-                    openDelay, avgClick, closeDelay, avgAll));
+            AntiCheatTest.send(player, msg.getChestDelayFull(),
+                    "open", openDelay,
+                    "clickAvg", String.format("%.1f", avgClick),
+                    "close", closeDelay,
+                    "totalAvg", String.format("%.1f", avgAll));
         } else {
-            AntiCheatTest.send(player, String.format("延迟统计 &7| &f开启: &b%dms &7| &f关闭: &b%dms &7| &f总平均: &b%.1fms",
-                    openDelay, closeDelay, avgAll));
+            AntiCheatTest.send(player, msg.getChestDelayShort(),
+                    "open", openDelay,
+                    "close", closeDelay,
+                    "totalAvg", String.format("%.1f", avgAll));
         }
 
-        StringBuilder details = new StringBuilder("每次点击 &7| ");
+        StringBuilder details = new StringBuilder(msg.getChestClickPrefix());
         long prev = session.openTime();
         for (int i = 0; i < clicks.size(); i++) {
             if (i > 0) {
-                details.append(" &7| ");
+                details.append(msg.getChestClickSeparator());
             }
-            details.append("&f#").append(i + 1).append(": &b").append(clicks.get(i) - prev).append("ms");
+            details.append(AntiCheatTest.format(msg.getChestClickItem(), "index", i + 1, "ms", clicks.get(i) - prev));
             prev = clicks.get(i);
         }
-        AntiCheatTest.send(player, details.toString());
+        player.sendMessage(AntiCheatTest.color(details.toString()));
     }
 
     @EventHandler

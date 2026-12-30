@@ -14,20 +14,20 @@ import org.bukkit.entity.Player;
 public class DamageCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        var msg = AntiCheatTest.messages();
         if (!(sender instanceof Player player)) {
-            AntiCheatTest.error(sender, "只有玩家可以使用此命令");
+            AntiCheatTest.send(sender, msg.getOnlyPlayer());
             return true;
         }
-
         if (!player.hasPermission("anticheattest.damage")) {
-            AntiCheatTest.error(player, "你没有权限这样做");
+            AntiCheatTest.send(player, msg.getNoPermission());
             return true;
         }
 
         boolean defaultDisabled = AntiCheatTest.getInstance().getConfigManager().getConfig().getDamage().isDefaultDisabled();
         boolean next = !DamageListener.damageMap.getOrDefault(player, defaultDisabled);
         DamageListener.damageMap.put(player, next);
-        AntiCheatTest.send(player, "受伤免疫: " + (next ? "&a已开启" : "&c已关闭"));
+        AntiCheatTest.send(player, msg.getDamageToggle(), "status", next ? msg.getStatusOn() : msg.getStatusOff());
         return true;
     }
 }

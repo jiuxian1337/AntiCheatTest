@@ -21,8 +21,9 @@ public class ChestClearCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        var msg = AntiCheatTest.messages();
         if (!sender.hasPermission("anticheattest.chestclear")) {
-            AntiCheatTest.error(sender, "你没有权限这样做");
+            AntiCheatTest.send(sender, msg.getNoPermission());
             return true;
         }
 
@@ -31,13 +32,13 @@ public class ChestClearCommand implements TabExecutor {
 
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                AntiCheatTest.error(sender, "用法: /chestclear <玩家> [true|false]");
+                AntiCheatTest.send(sender, msg.getChestClearUsage());
                 return true;
             }
             target = player;
         } else if (args.length == 1 && parseState(args[0]) != null) {
             if (!(sender instanceof Player player)) {
-                AntiCheatTest.error(sender, "用法: /chestclear <玩家> [true|false]");
+                AntiCheatTest.send(sender, msg.getChestClearUsage());
                 return true;
             }
             target = player;
@@ -45,18 +46,18 @@ public class ChestClearCommand implements TabExecutor {
         } else {
             boolean targetingSelf = sender instanceof Player player && args[0].equalsIgnoreCase(player.getName());
             if (!targetingSelf && !sender.hasPermission("anticheattest.chestclear.others")) {
-                AntiCheatTest.error(sender, "你没有权限这样做");
+                AntiCheatTest.send(sender, msg.getNoPermission());
                 return true;
             }
             target = Bukkit.getPlayerExact(args[0]);
             if (target == null) {
-                AntiCheatTest.error(sender, "找不到玩家: &f" + args[0]);
+                AntiCheatTest.send(sender, msg.getPlayerNotFound(), "player", args[0]);
                 return true;
             }
             if (args.length >= 2) {
                 desiredState = parseState(args[1]);
                 if (desiredState == null) {
-                    AntiCheatTest.error(sender, "用法: /chestclear [玩家] [true|false]");
+                    AntiCheatTest.send(sender, msg.getChestClearUsage());
                     return true;
                 }
             }
@@ -68,11 +69,11 @@ public class ChestClearCommand implements TabExecutor {
         boolean newState = desiredState != null ? desiredState : !currentState;
         ChestListener.clearOnCloseMap.put(uuid, newState);
 
-        String statusText = newState ? "&a已开启" : "&c已关闭";
+        String statusText = newState ? msg.getStatusOn() : msg.getStatusOff();
         if (target.equals(sender)) {
-            AntiCheatTest.send(sender, "关箱清物: " + statusText);
+            AntiCheatTest.send(sender, msg.getChestClearSelf(), "status", statusText);
         } else {
-            AntiCheatTest.send(sender, "已将 &b" + target.getName() + " &f的关箱清物设为: " + statusText);
+            AntiCheatTest.send(sender, msg.getChestClearOther(), "player", target.getName(), "status", statusText);
         }
         return true;
     }

@@ -2,7 +2,6 @@ package cn.paradisemc.antiCheatTest.commands;
 
 import cc.configurateneko.ConfigManager;
 import cn.paradisemc.antiCheatTest.AntiCheatTest;
-import cn.paradisemc.antiCheatTest.config.PluginConfig;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -14,21 +13,22 @@ import org.bukkit.command.CommandSender;
 public class CommandReload implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        var msg = AntiCheatTest.messages();
         if (!sender.hasPermission("anticheattest.reload")) {
-            AntiCheatTest.error(sender, "你没有权限这样做");
+            AntiCheatTest.send(sender, msg.getNoPermission());
             return true;
         }
 
         ConfigManager.ReloadResult result = AntiCheatTest.getInstance().getConfigManager().reload();
         if (!result.success()) {
-            AntiCheatTest.error(sender, "配置重载失败 &7(" + result.elapsedMs() + "ms)&c: &f" + String.join("; ", result.errors()));
+            AntiCheatTest.send(sender, msg.getReloadFailed(), "ms", result.elapsedMs(), "errors", String.join("; ", result.errors()));
             return true;
         }
 
         if (result.changes().isEmpty()) {
-            AntiCheatTest.send(sender, "配置已重载 &7(" + result.elapsedMs() + "ms)&f，无字段变更");
+            AntiCheatTest.send(sender, msg.getReloadNoChanges(), "ms", result.elapsedMs());
         } else {
-            AntiCheatTest.send(sender, "配置已重载 &7(" + result.elapsedMs() + "ms)&f，变更项: &b" + String.join(", ", result.changes()));
+            AntiCheatTest.send(sender, msg.getReloadSuccess(), "ms", result.elapsedMs(), "changes", String.join(", ", result.changes()));
         }
         return true;
     }

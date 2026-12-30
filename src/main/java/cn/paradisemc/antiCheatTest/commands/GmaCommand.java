@@ -14,18 +14,18 @@ import org.bukkit.entity.Player;
 public class GmaCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        var msg = AntiCheatTest.messages();
         if (!(sender instanceof Player player)) {
-            AntiCheatTest.error(sender, "只有玩家可以使用此命令");
+            AntiCheatTest.send(sender, msg.getOnlyPlayer());
             return true;
         }
-
         if (!player.hasPermission("anticheattest.gma")) {
-            AntiCheatTest.error(player, "你没有权限这样做");
+            AntiCheatTest.send(player, msg.getNoPermission());
             return true;
         }
 
         player.setGameMode(GameMode.ADVENTURE);
-        AntiCheatTest.send(player, "游戏模式已切换为 &b冒险模式");
+        AntiCheatTest.send(player, msg.getGamemodeSwitched(), "mode", msg.getGamemodeAdventure());
         return true;
     }
 }

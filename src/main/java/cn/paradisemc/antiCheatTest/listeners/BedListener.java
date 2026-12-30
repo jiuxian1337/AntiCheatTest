@@ -77,7 +77,7 @@ public class BedListener implements Listener {
                                     return;
                                 }
                                 if (cancelled) {
-                                    sendActionBar(player, "&c✘ 挖床失败 &7(被拦截)");
+                                    sendActionBar(player, AntiCheatTest.messages().getBedBlocked());
                                     return;
                                 }
                                 if (now - lastBreakHandled.getOrDefault(uuid, 0L) >= 150L) {
@@ -85,13 +85,13 @@ public class BedListener implements Listener {
                                 }
                             } else if (digType == DiggingAction.CANCELLED_DIGGING) {
                                 if (diggingBeds.remove(uuid) && now - lastBreakHandled.getOrDefault(uuid, 0L) >= 150L) {
-                                    sendActionBar(player, "&e• 挖床已取消");
+                                    sendActionBar(player, AntiCheatTest.messages().getBedAborted());
                                 }
                             } else {
                                 if (cancelled) {
                                     if (isBed || diggingBeds.contains(uuid)) {
                                         diggingBeds.remove(uuid);
-                                        sendActionBar(player, "&c✘ 挖床失败 &7(被拦截)");
+                                        sendActionBar(player, AntiCheatTest.messages().getBedBlocked());
                                     }
                                     return;
                                 }
@@ -106,7 +106,7 @@ public class BedListener implements Listener {
                                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                                     if (player.isOnline() && lastBreakHandled.getOrDefault(uuid, 0L) < stopTime - 50L) {
                                         diggingBeds.remove(uuid);
-                                        sendActionBar(player, "&c✘ 挖床失败 &7(未挖掉)");
+                                        sendActionBar(player, AntiCheatTest.messages().getBedNotBroken());
                                     }
                                 }, 2L);
                             }
@@ -133,7 +133,7 @@ public class BedListener implements Listener {
         protectedSuccess.add(uuid);
         diggingBeds.remove(uuid);
         lastBreakHandled.put(uuid, System.currentTimeMillis());
-        sendActionBar(player, "&a✔ 挖床成功");
+        sendActionBar(player, AntiCheatTest.messages().getBedSuccess());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -148,20 +148,20 @@ public class BedListener implements Listener {
         }
         diggingBeds.remove(uuid);
         lastBreakHandled.put(uuid, System.currentTimeMillis());
-        sendActionBar(player, event.isCancelled() ? "&c✘ 挖床失败 &7(被取消)" : "&a✔ 挖床成功");
+        sendActionBar(player, event.isCancelled() ? AntiCheatTest.messages().getBedCancelled() : AntiCheatTest.messages().getBedSuccess());
     }
 
     @EventHandler
     public void onItemHeld(PlayerItemHeldEvent event) {
         if (diggingBeds.remove(event.getPlayer().getUniqueId())) {
-            sendActionBar(event.getPlayer(), "&e• 挖床已取消");
+            sendActionBar(event.getPlayer(), AntiCheatTest.messages().getBedAborted());
         }
     }
 
     @EventHandler
     public void onDeath(PlayerDeathEvent event) {
         if (diggingBeds.remove(event.getEntity().getUniqueId())) {
-            sendActionBar(event.getEntity(), "&c✘ 挖床失败 &7(已死亡)");
+            sendActionBar(event.getEntity(), AntiCheatTest.messages().getBedDied());
         }
     }
 

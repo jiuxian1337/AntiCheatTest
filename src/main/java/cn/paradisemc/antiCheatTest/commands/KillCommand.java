@@ -20,36 +20,37 @@ public class KillCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        var msg = AntiCheatTest.messages();
         if (!sender.hasPermission("anticheattest.kill")) {
-            AntiCheatTest.error(sender, "你没有权限这样做");
+            AntiCheatTest.send(sender, msg.getNoPermission());
             return true;
         }
 
         Player target;
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                AntiCheatTest.error(sender, "用法: /kill <玩家>");
+                AntiCheatTest.send(sender, msg.getKillUsage());
                 return true;
             }
             target = player;
         } else {
             boolean targetingSelf = sender instanceof Player player && args[0].equalsIgnoreCase(player.getName());
             if (!targetingSelf && !sender.hasPermission("anticheattest.kill.others")) {
-                AntiCheatTest.error(sender, "你没有权限这样做");
+                AntiCheatTest.send(sender, msg.getNoPermission());
                 return true;
             }
             target = Bukkit.getPlayerExact(args[0]);
             if (target == null) {
-                AntiCheatTest.error(sender, "找不到玩家: &f" + args[0]);
+                AntiCheatTest.send(sender, msg.getPlayerNotFound(), "player", args[0]);
                 return true;
             }
         }
 
         target.setHealth(0);
         if (target.equals(sender)) {
-            AntiCheatTest.send(sender, "Goodbye cruel world...");
+            AntiCheatTest.send(sender, msg.getKillSelf());
         } else {
-            AntiCheatTest.send(sender, "已击杀 &b" + target.getName());
+            AntiCheatTest.send(sender, msg.getKillOther(), "player", target.getName());
         }
         return true;
     }

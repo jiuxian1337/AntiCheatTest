@@ -15,24 +15,24 @@ import org.bukkit.entity.Player;
 public class BackCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        var msg = AntiCheatTest.messages();
         if (!(sender instanceof Player player)) {
-            AntiCheatTest.error(sender, "只有玩家可以使用此命令");
+            AntiCheatTest.send(sender, msg.getOnlyPlayer());
             return true;
         }
-
         if (!player.hasPermission("anticheattest.back")) {
-            AntiCheatTest.error(player, "你没有权限这样做");
+            AntiCheatTest.send(player, msg.getNoPermission());
             return true;
         }
 
         Location deathLocation = DeathListener.deathLocations.get(player.getUniqueId());
         if (deathLocation == null) {
-            AntiCheatTest.error(player, "你没有死亡位置记录");
+            AntiCheatTest.send(player, msg.getBackNoLocation());
             return true;
         }
 
         player.teleport(deathLocation);
-        AntiCheatTest.send(player, "已返回到上次死亡位置");
+        AntiCheatTest.send(player, msg.getBackSuccess());
         return true;
     }
 }

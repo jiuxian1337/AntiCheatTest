@@ -14,24 +14,24 @@ import org.bukkit.entity.Player;
 public class SpawnCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        var msg = AntiCheatTest.messages();
         if (!(sender instanceof Player player)) {
-            AntiCheatTest.error(sender, "只有玩家可以使用此命令");
+            AntiCheatTest.send(sender, msg.getOnlyPlayer());
             return true;
         }
-
         if (!player.hasPermission("anticheattest.spawn")) {
-            AntiCheatTest.error(player, "你没有权限这样做");
+            AntiCheatTest.send(player, msg.getNoPermission());
             return true;
         }
 
         Location spawnLocation = AntiCheatTest.getInstance().getConfigManager().getConfig().getSpawn().toLocation();
         if (spawnLocation == null) {
-            AntiCheatTest.error(sender, "配置中的 spawn 世界不存在");
+            AntiCheatTest.send(sender, msg.getSpawnWorldMissing());
             return true;
         }
 
         player.teleport(spawnLocation);
-        AntiCheatTest.send(player, "传送完成");
+        AntiCheatTest.send(player, msg.getSpawnSuccess());
         return true;
     }
 }
