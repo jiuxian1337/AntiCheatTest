@@ -62,7 +62,7 @@ public class MenuCommand implements CommandExecutor, Listener {
 
         boolean admin = player.hasPermission("anticheattest.menu.admin");
         Inventory inv = Bukkit.createInventory(new MenuHolder(admin), admin ? 27 : 9,
-                AntiCheatTest.color(admin ? "&8[ACT] 管理菜单" : "&8[ACT] 个人设置"));
+                AntiCheatTest.color(admin ? "&8管理菜单" : "&8个人设置"));
         render(inv, player, admin);
         player.openInventory(inv);
         return true;

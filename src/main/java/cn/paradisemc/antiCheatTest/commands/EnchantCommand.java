@@ -49,7 +49,7 @@ public class EnchantCommand implements CommandExecutor, Listener {
             return true;
         }
 
-        Inventory inv = Bukkit.createInventory(new EnchantHolder(), SIZE, AntiCheatTest.color("&8[ACT] 附魔菜单"));
+        Inventory inv = Bukkit.createInventory(new EnchantHolder(), SIZE, AntiCheatTest.color("&8附魔菜单"));
         ItemStack pane = createFiller();
         for (int row = 0; row < 6; row++) {
             for (int col = 0; col < 3; col++) {

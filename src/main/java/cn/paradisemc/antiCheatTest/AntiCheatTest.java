@@ -17,22 +17,20 @@ public final class AntiCheatTest extends JavaPlugin {
     @Getter
     private ConfigManager<PluginConfig> configManager;
 
-    private static final String PREFIX = "&b[ACT] &f";
-
     public static String color(String text) {
         return ChatColor.translateAlternateColorCodes('&', text);
     }
 
     public static void send(CommandSender sender, String message) {
-        sender.sendMessage(color(PREFIX + message));
+        sender.sendMessage(color("&f" + message));
     }
 
     public static void error(CommandSender sender, String message) {
-        sender.sendMessage(color(PREFIX + "&c" + message));
+        sender.sendMessage(color("&c" + message));
     }
 
     public static void broadcast(String message) {
-        Bukkit.broadcastMessage(color(PREFIX + message));
+        Bukkit.broadcastMessage(color("&f" + message));
     }
 
     @Override
