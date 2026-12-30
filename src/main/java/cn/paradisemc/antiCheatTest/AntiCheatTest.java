@@ -10,6 +10,17 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.spongepowered.configurate.objectmapping.meta.Setting;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class AntiCheatTest extends JavaPlugin {
     @Getter
@@ -41,6 +52,62 @@ public final class AntiCheatTest extends JavaPlugin {
         Bukkit.broadcastMessage(format(template, kv));
     }
 
+    public static void syncMessagesLocale() {
+        if (instance == null || instance.configManager == null) {
+            return;
+        }
+        PluginConfig config = instance.configManager.getConfig();
+        Path configPath = instance.getDataFolder().toPath().resolve("config.yml");
+        Properties zh = loadProps("messages_zh_CN.properties");
+        Properties en = loadProps("messages_en_US.properties");
+        boolean isEn = "en_US".equalsIgnoreCase(config.getLanguage());
+        Properties target = isEn ? en : zh;
+        Properties other = isEn ? zh : en;
+        if (target.isEmpty() || !Files.exists(configPath)) {
+            return;
+        }
+        try {
+            String content = Files.readString(configPath, StandardCharsets.UTF_8);
+            String updated = content;
+            PluginConfig.MessagesSection msgs = config.getMessages();
+            for (Field field : PluginConfig.MessagesSection.class.getDeclaredFields()) {
+                Setting setting = field.getAnnotation(Setting.class);
+                if (setting == null) {
+                    continue;
+                }
+                String key = setting.value();
+                String targetVal = target.getProperty(key);
+                String otherVal = other.getProperty(key);
+                if (targetVal == null) {
+                    continue;
+                }
+                field.setAccessible(true);
+                String current = (String) field.get(msgs);
+                if (current == null || current.equals(otherVal)) {
+                    field.set(msgs, targetVal);
+                    String escaped = targetVal.replace("\\", "\\\\").replace("\"", "\\\"");
+                    Pattern p = Pattern.compile("^(\\s*" + Pattern.quote(key) + ":\\s*).*$", Pattern.MULTILINE);
+                    updated = p.matcher(updated).replaceFirst("$1\"" + Matcher.quoteReplacement(escaped) + "\"");
+                }
+            }
+            if (!updated.equals(content)) {
+                Files.writeString(configPath, updated, StandardCharsets.UTF_8);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static Properties loadProps(String resource) {
+        Properties props = new Properties();
+        try (InputStream in = instance.getResource(resource)) {
+            if (in != null) {
+                props.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+            }
+        } catch (Exception ignored) {
+        }
+        return props;
+    }
+
     @Override
     public void onEnable() {
         if (instance != null) {
@@ -61,6 +128,7 @@ public final class AntiCheatTest extends JavaPlugin {
                 .logger(getLogger())
                 .build();
         this.configManager.init();
+        syncMessagesLocale();
 
         Bukkit.getPluginManager().registerEvents(new BlockListener(), this);
         Bukkit.getPluginManager().registerEvents(new DamageListener(), this);

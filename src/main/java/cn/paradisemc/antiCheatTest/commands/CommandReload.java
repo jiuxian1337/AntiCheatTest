@@ -28,6 +28,7 @@ public class CommandReload implements CommandExecutor {
         if (result.changes().isEmpty()) {
             AntiCheatTest.send(sender, msg.getReloadNoChanges(), "ms", result.elapsedMs());
         } else {
+            AntiCheatTest.syncMessagesLocale();
             AntiCheatTest.send(sender, msg.getReloadSuccess(), "ms", result.elapsedMs(), "changes", String.join(", ", result.changes()));
         }
         return true;
