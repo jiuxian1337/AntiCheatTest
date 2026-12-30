@@ -1,11 +1,15 @@
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
 plugins {
     id 'java'
     id 'com.gradleup.shadow' version '8.3.6'
     id 'xyz.jpenilla.run-paper' version '2.3.1'
 }
 
+def today = LocalDate.now()
 group = 'cn.paradisemc'
-version = '1337'
+version = "v${today.year - 2025}-${today.format(DateTimeFormatter.ofPattern('MMdd'))}"
 
 repositories {
     mavenCentral()
